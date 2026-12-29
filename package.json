@@ -7,8 +7,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --x64",
-    "dist:dir": "electron-builder --dir",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64 --publish never",
     "postinstall": "electron-builder install-app-deps",
     "check": "node --check app/electron/main.cjs && node --check app/electron/preload.cjs",
     "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64"
