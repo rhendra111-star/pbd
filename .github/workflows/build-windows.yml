@@ -32,7 +32,10 @@ jobs:
         run: npm run check
 
       - name: Build installer
-        run: npm run dist:win:clean
+        shell: pwsh
+       run: |
+    node scripts/clean-release.cjs
+    npx electron-builder --win nsis --x64 --publish never
 
       - name: Verify EXE
         shell: pwsh
