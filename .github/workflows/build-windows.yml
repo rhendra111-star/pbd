@@ -33,14 +33,14 @@ jobs:
 
       - name: Build installer
         shell: pwsh
-       run: |
-    node scripts/clean-release.cjs
-    npx electron-builder --win nsis --x64 --publish never
+        run: |
+          node scripts/clean-release.cjs
+          npx electron-builder --win nsis --x64 --publish never
 
       - name: Verify EXE
         shell: pwsh
         run: |
-          $files = Get-ChildItem release -Filter *.exe
+          $files = Get-ChildItem release -Filter *.exe -File
           if (-not $files) {
             throw "Installer EXE tidak ditemukan"
           }
