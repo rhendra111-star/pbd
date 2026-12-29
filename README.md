@@ -135,3 +135,7 @@ Padanan kegiatan ARKAS dalam workbook adalah rekomendasi kegiatan, bukan kode re
 
 ## Membuat installer EXE
 Lihat `BUILD_EXE_WITH_GITHUB_ACTIONS.md` untuk membangun installer Windows x64 melalui GitHub Actions tanpa memasang Node.js pada komputer lokal. Workflow ada di `.github/workflows/build-windows.yml`.
+
+
+## V0.6.1 — Hapus Data Rapor Pendidikan
+Menu ini tersedia untuk Administrator. Sistem membuat backup SQLite otomatis, lalu membersihkan data impor dan refleksi terkait. RKT, RKAS, KSP, profil sekolah, pengguna, dan pengesahan tetap dipertahankan. Snapshot historis memiliki pilihan terpisah. Tinjau kembali keterhubungan dokumen setelah penghapusan.

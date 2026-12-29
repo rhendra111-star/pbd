@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PBD SMART SCHOOL 3.0 — V0.6.0</title>
+<title>PBD SMART SCHOOL 3.0 — V0.6.1</title>
 <script src="../../node_modules/xlsx/dist/xlsx.full.min.js"></script>
 <style>
 :root{--navy:#102f49;--blue:#1769aa;--cyan:#eaf5fc;--bg:#f3f6fa;--ink:#1d2b3a;--muted:#68798b;--line:#dce4ec;--green:#16845b;--amber:#b7791f;--red:#bd4545}
@@ -79,6 +79,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 <button data-tab="validasi">☑ Validasi Dokumen</button>
 <button data-tab="perbandingan">⇄ Perbandingan Tahun</button>
 <button data-tab="network">⚙ Pengaturan Awal</button>
+<button data-tab="hapus-rapor" class="admin-only">⌫ Hapus Data Rapor</button>
 </nav>
 <div class="content">
 <section id="dashboard" class="tab">
@@ -91,9 +92,18 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 </section>
 <section id="profil" class="tab hidden"><div class="panel"><h2>Profil satuan pendidikan</h2><div class="row"><div class="field"><label>Nama sekolah</label><input id="school" placeholder="Nama satuan pendidikan"></div><div class="field"><label>NPSN</label><input id="npsn" placeholder="NPSN"></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Jenjang</label><select id="level"><option>SD</option><option>SMP</option></select></div><div class="field"><label>Tahun perencanaan</label><select id="year"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></div><div class="field"><label>Kabupaten/Kota</label><input id="region" placeholder="Kabupaten/Kota"></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Nama kepala sekolah</label><input id="principal" placeholder="Nama kepala sekolah"></div><div class="field"><label>Ketua tim PBD</label><input id="teamlead" placeholder="Nama ketua tim"></div></div><div class="actions"><button class="primary" onclick="saveProfile()">Simpan profil</button></div></div></section>
 <section id="input" class="tab hidden">
-<div class="panel"><h2>Impor data Rapor Pendidikan</h2><p class="sub">Impor langsung file Excel Rapor Pendidikan Kemendikdasmen. Template Rapor Pendidikan Kemendikdasmen dikenali otomatis melalui identitas sheet, judul laporan, dan susunan header. Sheet rekomendasi dibaca bila tersedia.</p><div class="field"><label>Pilih file</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></div><div class="actions"><button class="primary" onclick="importFile()">Impor dan petakan kolom</button><button class="btn secondary" onclick="downloadTemplate()">Unduh template CSV</button><button class="btn secondary" onclick="loadDemo()">Muat data simulasi</button></div><div class="notice">Format resmi dikenali berdasarkan nama sheet (termasuk variasi spasi/tanda baca), judul laporan, dan header kolom. Posisi baris header dapat berubah selama struktur kolom utama tetap sesuai template. Sistem membaca kode/nama indikator, capaian, skor 2026, definisi capaian, perubahan skor 2025, skor 2025, peringkat kabupaten/kota dan nasional, sumber data, rekomendasi keseluruhan, rekomendasi prioritas, akar masalah, inspirasi Benahi, tautan referensi, serta padanan kegiatan ARKAS. File asli tidak diubah.</div><div id="import-msg"></div></div>
+<div class="panel"><h2>Impor data Rapor Pendidikan</h2><p class="sub">Impor langsung file Excel Rapor Pendidikan Kemendikdasmen. Format laporan resmi dengan sheet 2. LAPORAN RAPOR, 2.1 REKOM. KESELURUHAN, dan 2.2 REKOM. PRIORITAS dipetakan otomatis.</p><div class="field"><label>Pilih file</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></div><div class="actions"><button class="primary" onclick="importFile()">Impor dan petakan kolom</button><button class="btn secondary" onclick="downloadTemplate()">Unduh template CSV</button><button class="btn secondary" onclick="loadDemo()">Muat data simulasi</button></div><div class="notice">Format resmi dikenali berdasarkan nama sheet dan posisi kolom pada workbook. Sistem membaca kode/nama indikator, capaian, skor 2026, definisi capaian, perubahan skor 2025, skor 2025, peringkat kabupaten/kota dan nasional, sumber data, rekomendasi keseluruhan, rekomendasi prioritas, akar masalah, inspirasi Benahi, tautan referensi, serta padanan kegiatan ARKAS. File asli tidak diubah.</div><div id="import-msg"></div></div>
 <div class="panel"><h2>Data hasil impor</h2><div id="data-preview" class="empty">Belum ada data.</div></div>
 </section>
+<section id="hapus-rapor" class="tab hidden">
+<div class="panel"><h2>Hapus Data Rapor Pendidikan</h2>
+<p class="sub">Khusus Administrator. Gunakan menu ini untuk membersihkan hasil impor Rapor Pendidikan yang salah atau tidak lagi diperlukan.</p>
+<div id="rapor-delete-summary" class="notice">Memuat ringkasan data Rapor Pendidikan...</div>
+<div class="notice" style="border-color:#bd4545"><b>Perhatian:</b> tindakan ini menghapus indikator impor, rekomendasi Rapor, metadata sumber, prioritas terpilih, dan refleksi akar masalah. RKT, RKAS, KSP, profil sekolah, pengguna, dan pengesahan tetap dipertahankan. RKT/RKAS/KSP yang sebelumnya merujuk indikator lama mungkin perlu ditinjau ulang.</div>
+<label style="display:flex;gap:9px;align-items:flex-start;margin:12px 0"><input id="delete-rapor-snapshots" type="checkbox" style="width:auto;margin-top:4px"><span><b>Hapus juga snapshot/perbandingan antar-tahun.</b><br><small>Jika tidak dicentang, snapshot historis tetap tersimpan.</small></span></label>
+<div class="field"><label>Ketik HAPUS DATA RAPOR untuk mengaktifkan penghapusan</label><input id="delete-rapor-confirm" placeholder="HAPUS DATA RAPOR" autocomplete="off"></div>
+<div class="actions"><button class="btn danger" onclick="deleteImportedRaporData()">Backup dan Hapus Data Rapor</button><button class="btn secondary" onclick="renderRaporDeleteSummary()">Perbarui ringkasan</button></div>
+<div id="rapor-delete-result"></div></div></section>
 <section id="analisis" class="tab hidden">
 <div class="panel"><h2>Identifikasi dan pemilihan prioritas</h2><p class="sub">Klasifikasi awal membaca label/kategori dari file. Jika label tidak tersedia, indikator ditandai perlu verifikasi—bukan diputuskan otomatis hanya dari skor.</p><div class="row"><div class="field"><label>Filter status</label><select id="filter-priority" onchange="renderAnalysis()"><option value="all">Semua indikator</option><option value="high">Prioritas tinggi</option><option value="medium">Perlu ditinjau</option><option value="review">Perlu verifikasi</option><option value="low">Relatif baik</option></select></div><div class="field"><label>Cari indikator</label><input id="search-indicator" oninput="renderAnalysis()" placeholder="Ketik nama indikator..."></div></div><div id="analysis-table" style="margin-top:12px" class="empty">Impor data terlebih dahulu.</div></div>
 <div class="panel"><h2>Refleksi dan validasi akar masalah</h2><div class="field"><label>Pilih indikator</label><select id="root-indicator" onchange="loadRootForm()"></select></div><div class="grid2" style="margin-top:10px"><div class="field"><label>Kondisi / bukti capaian</label><textarea id="root-condition" placeholder="Apa kondisi yang terlihat dari data?"></textarea></div><div class="field"><label>Faktor yang berkontribusi</label><textarea id="root-cause" placeholder="Apa kemungkinan penyebabnya berdasarkan diskusi/bukti?"></textarea></div></div><div class="grid2" style="margin-top:10px"><div class="field"><label>Bukti pendukung tambahan</label><textarea id="root-evidence" placeholder="Asesmen, observasi kelas, wawancara, supervisi, data kehadiran..."></textarea></div><div class="field"><label>Kesepakatan hasil refleksi</label><textarea id="root-agreement" placeholder="Kesimpulan rapat tim dan alasan memilih masalah ini..."></textarea></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Status validasi</label><select id="root-validated"><option>Belum divalidasi</option><option>Sudah dibahas tim</option><option>Disepakati sebagai akar masalah</option></select></div><div class="field"><label>Prioritas sekolah</label><select id="root-priority"><option>Tinggi</option><option>Sedang</option><option>Pemantauan</option></select></div></div><div class="actions"><button class="primary" onclick="saveRoot()">Simpan refleksi</button></div></div>
@@ -180,35 +190,18 @@ async function load(){
 }
 function fillProfile(){Object.keys(S.profile).forEach(k=>{if($(k))$(k).value=S.profile[k]||''})}
 function saveProfile(){Object.keys(S.profile).forEach(k=>S.profile[k]=$(k).value.trim());save();alert('Profil disimpan.')}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='validasi')runValidation();if(b.dataset.tab==='perbandingan')renderSnapshots()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='validasi')runValidation();if(b.dataset.tab==='perbandingan')renderSnapshots();if(b.dataset.tab==='hapus-rapor')renderRaporDeleteSummary()});
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
 function pick(o,keys){let ks=Object.keys(o);for(let k of keys){let f=ks.find(x=>norm(x)===norm(k));if(f)return o[f]}return ''}
 function classify(label){let l=String(label||'').toLowerCase();if(/perlu.*(intervensi|perbaikan)|rendah|kurang|merah|prioritas tinggi/.test(l))return'high';if(/sedang|cukup|perlu peningkatan|kuning/.test(l))return'medium';if(/baik|tinggi|hijau|sudah baik/.test(l))return'low';return'review'}
 function normalizeRows(rows){return rows.map((o,i)=>{let indicator=pick(o,['indikator','nama indikator','nama_indikator','aspek','komponen','indicator','name']);return{id:'i'+Date.now()+'_'+i,code:String(pick(o,['kode indikator','kode','id indikator'])),indicator:String(indicator||''),domain:String(pick(o,['domain','dimensi','aspek'])) ,score:String(pick(o,['capaian','nilai','skor','score','hasil'])),label:String(pick(o,['kategori','label','predikat','status','capaian kategori'])),year:String(pick(o,['tahun','year'])||S.profile.year),target:String(pick(o,['target','target capaian'])),recommendation:String(pick(o,['rekomendasi benahi','rekomendasi','benahi'])) ,priority:classify(pick(o,['kategori','label','predikat','status','capaian kategori']))}}).filter(x=>x.indicator)}
 function cellText(v){return String(v??'').trim()}
 function splitIndicatorTitle(v){let a=cellText(v).split(/\r?\n/);return {name:(a.shift()||'').trim(),definition:a.join(' ').trim()}}
-function findOfficialSheet(wb,expected){
- const key=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');
- const wanted=key(expected);
- return (wb.SheetNames||[]).find(n=>key(n)===wanted)||
-   (wb.SheetNames||[]).find(n=>key(n).includes(wanted)||wanted.includes(key(n)))||'';
-}
-function findHeaderRow(rows,required,limit=20){
- const norm=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');
- for(let i=0;i<Math.min(rows.length,limit);i++){
-  const cells=(rows[i]||[]).map(norm);
-  if(required.every(term=>cells.some(c=>c.includes(norm(term)))))return i;
- }
- return -1;
-}
 function parseOfficialRecommendationSheet(wb,sheetName){
- const resolved=findOfficialSheet(wb,sheetName);
- const ws=resolved?wb.Sheets[resolved]:null;if(!ws)return [];
+ const ws=wb.Sheets[sheetName];if(!ws)return [];
  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
- const headerRow=findHeaderRow(rows,['Identifikasi','Akar Masalah','Kegiatan Benahi']);
- if(headerRow<0)return [];
  const out=[];
- for(let i=headerRow+1;i<rows.length;i++){
+ for(let i=7;i<rows.length;i++){
   const r=rows[i]||[];
   if(!cellText(r[0])&&!cellText(r[1]))continue;
   if(!cellText(r[1]))continue;
@@ -222,14 +215,12 @@ function parseOfficialRecommendationSheet(wb,sheetName){
  return out;
 }
 function parseOfficialPbdWorkbook(wb,fileName){
- const reportName=findOfficialSheet(wb,'2. LAPORAN RAPOR');
- const ws=reportName?wb.Sheets[reportName]:null;
- if(!ws)throw Error('Sheet laporan Rapor Pendidikan tidak ditemukan. Sistem mencari sheet bernama "2. LAPORAN RAPOR" atau variasi penulisannya.');
+ const reportName='2. LAPORAN RAPOR';
+ const ws=wb.Sheets[reportName];
+ if(!ws)throw Error('Sheet "2. LAPORAN RAPOR" tidak ditemukan. Pastikan file merupakan unduhan Rapor Pendidikan Kemendikdasmen.');
  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
  const title=cellText((rows[0]||[])[0]);
  if(!/LAPORAN\s+RAPOR\s+PENDIDIKAN/i.test(title))throw Error('Judul sheet laporan tidak sesuai format Rapor Pendidikan Kemendikdasmen.');
- const headerRow=findHeaderRow(rows,['Indikator','Capaian','Skor Rapor']);
- if(headerRow<0)throw Error('Struktur kolom sheet laporan tidak cocok dengan template Rapor Pendidikan. Pastikan kolom Indikator, Capaian, dan Skor Rapor tersedia.');
  const metaMatch=title.match(/LAPORAN\s+RAPOR\s+PENDIDIKAN\s+(.+?)\s+TAHUN\s+(\d{4})/i);
  const metadata={
   title,school:metaMatch?metaMatch[1].trim():'',
@@ -239,7 +230,7 @@ function parseOfficialPbdWorkbook(wb,fileName){
   reportUpdated:cellText((rows[4]||[])[9]).replace(/^Laporan diperbarui\s*/i,'')
  };
  const indicators=[];let current=null;
- for(let i=headerRow+1;i<rows.length;i++){
+ for(let i=7;i<rows.length;i++){
   const r=rows[i]||[];
   const code=cellText(r[0]), rawName=cellText(r[1]);
   if(!code){
@@ -278,7 +269,7 @@ async function importFile(){
    if(!window.XLSX)throw Error('Pustaka Excel lokal belum termuat. Periksa instalasi aplikasi.');
    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
    const sheetNames=wb.SheetNames||[];
-   if(findOfficialSheet(wb,'2. LAPORAN RAPOR')){
+   if(sheetNames.includes('2. LAPORAN RAPOR')){
     const parsed=parseOfficialPbdWorkbook(wb,f.name);
     S.indicators=parsed.indicators;
     S.selectedPriorities=[];
@@ -649,11 +640,32 @@ async function connectHostBeforeLogin(){
 }
 
 function showAuthMessage(msg){$('auth-message').textContent=msg;$('auth-message').classList.remove('hidden')}
+function renderRaporDeleteSummary(){
+ const el=$('rapor-delete-summary');if(!el)return;
+ el.innerHTML='<b>Data aktif:</b> '+(S.indicators?.length||0)+' indikator; '+(S.officialRecommendations?.length||0)+' rekomendasi keseluruhan; '+(S.officialPriorityRecommendations?.length||0)+' rekomendasi prioritas; '+(S.snapshots?.length||0)+' snapshot historis.';
+}
+async function deleteImportedRaporData(){
+ const confirmText=$('delete-rapor-confirm')?.value.trim();
+ if(confirmText!=='HAPUS DATA RAPOR'){alert('Ketik persis HAPUS DATA RAPOR untuk melanjutkan.');return;}
+ const clearSnapshots=$('delete-rapor-snapshots')?.checked||false;
+ const warning='Aplikasi akan membuat backup database otomatis, lalu menghapus data impor Rapor Pendidikan dan refleksi yang terkait. RKT, RKAS, KSP, profil, akun, serta pengesahan dipertahankan.'+(clearSnapshots?' Snapshot antar-tahun juga akan dihapus.':' Snapshot antar-tahun akan dipertahankan.')+' Lanjutkan?';
+ if(!confirm(warning))return;
+ try{
+  const result=await window.pbdDesktop.deleteRaporData({clearSnapshots});
+  if(!result?.ok||!result.state)throw new Error('Server tidak mengembalikan status penghapusan yang valid.');
+  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,result.state);PBD_VERSION=result.version||PBD_VERSION;
+  localStorage.setItem('pbd-smart-school-v3',JSON.stringify(S));render();fillProfile();fillKsp();fillApproval();renderRaporDeleteSummary();
+  $('delete-rapor-confirm').value='';$('delete-rapor-snapshots').checked=false;
+  $('rapor-delete-result').innerHTML='<div class="notice"><b>Data Rapor Pendidikan berhasil dihapus.</b><br>Backup otomatis: '+esc(result.backupPath||'tersimpan')+'<br>Jumlah data yang dihapus: '+esc(JSON.stringify(result.deleted||{}))+'</div>';
+  alert('Penghapusan selesai. Data RKT, RKAS, KSP, profil sekolah, dan akun tetap dipertahankan.');
+ }catch(e){$('rapor-delete-result').innerHTML='<div class="notice" style="border-color:#bd4545">Penghapusan gagal: '+esc(e.message)+'</div>';alert('Penghapusan gagal: '+e.message);}
+}
 function applyRoleAccess(user){
  PBD_USER=user;
  $('active-user').textContent=user.displayName+' • '+user.roleLabel;
  const perms={admin:['*'],operator:['dashboard','profil','input','analisis','benahi','rkt','ksp','monitor','validasi','perbandingan'],treasurer:['dashboard','rkas','monitor'],teacher:['dashboard','analisis','benahi','rkt','ksp','monitor']};
  document.querySelectorAll('nav [data-tab]').forEach(b=>{const p=perms[user.role]||[];b.classList.toggle('hidden',!p.includes('*')&&!p.includes(b.dataset.tab));});
+ document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',user.role!=='admin'));
  if(user.role!=='admin'){$('user-admin-panel')?.classList.add('hidden');$('auto-backup-panel')?.classList.add('hidden');}
 }
 async function initDesktopAuth(){

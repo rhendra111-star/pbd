@@ -49,7 +49,3 @@ Judul pada A1 sheet laporan dipakai untuk membaca nama sekolah, jenjang (SD/SMP)
 - Sheet panduan, RKJP, dan ARKAS tidak diperlakukan sebagai sumber indikator tambahan; RKJP dan ARKAS merupakan lembar kerja perencanaan, bukan tabel hasil capaian.
 - Aplikasi tidak menyimpulkan akar masalah hanya dari skor. Akar masalah resmi diimpor sebagai rekomendasi awal dan tetap perlu diverifikasi melalui refleksi tim sekolah.
 - Nama kegiatan dan padanan ARKAS dari file adalah rujukan; kode rekening, sumber dana, pagu, standar harga, serta kepatuhan juknis tetap harus diverifikasi.
-
-
-## Pengenalan template otomatis (V0.6.1)
-Aplikasi menggunakan profil `kemendikdasmen_rapor_pendidikan_xlsx_v1`. Nama sheet dinormalisasi (kapitalisasi, spasi, dan tanda baca diabaikan), sedangkan baris header dicari otomatis pada 20 baris pertama berdasarkan kolom utama. Sheet rekomendasi keseluruhan/prioritas bersifat opsional. Rincian profil teknis tersedia di `RAPOR_IMPORT_TEMPLATE_PROFILE.json`.

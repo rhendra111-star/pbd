@@ -1,14 +1,14 @@
 {
   "name": "pbd-smart-school-desktop",
   "version": "0.6.1",
-  "description": "PBD SMART SCHOOL V0.6.1 - Template Recognition for Rapor Pendidikan",
+  "description": "PBD SMART SCHOOL V0.6.1 - Document Generator, Validation Engine, and Rapor Data Management for SD/SMP",
   "main": "app/electron/main.cjs",
   "author": "PBD SMART SCHOOL",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
-    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64",
+    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64 --publish never",
     "postinstall": "electron-builder install-app-deps",
     "check": "node --check app/electron/main.cjs && node --check app/electron/preload.cjs"
   },

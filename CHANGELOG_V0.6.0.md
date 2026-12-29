@@ -16,3 +16,12 @@
 - `node --check` pada Electron main, preload, dan renderer.
 - Pemeriksaan keberadaan fungsi generator RKT/KSP/RKAS dan validasi.
 - Belum dilakukan UI end-to-end pada Windows dan pengujian dokumen hasil pada Microsoft Word/Excel versi sekolah.
+
+
+## V0.6.1 — Manajemen Data Rapor Pendidikan
+- Menambahkan menu Hapus Data Rapor Pendidikan khusus Administrator.
+- Penghapusan membuat backup SQLite otomatis sebelum perubahan.
+- Menghapus indikator impor, rekomendasi, metadata, prioritas terpilih, dan refleksi terkait; RKT, RKAS, KSP, profil, akun, dan pengesahan dipertahankan.
+- Snapshot antar-tahun dapat dipertahankan atau dihapus secara terpisah dengan konfirmasi eksplisit.
+- Menambahkan audit log untuk aktivitas penghapusan.
+- Memperbaiki duplikasi key script `dist:win:clean` pada package.json dan memastikan `--publish never` tetap digunakan.

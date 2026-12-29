@@ -132,6 +132,11 @@ function startLanServer(){
   if(!user)return res.status(401).json({error:"Username atau password salah."});
   const session=makeSession(user);audit("login",user.username,user);res.json({ok:true,...session});
  });
+ api.post("/api/delete-rapor-data",async(req,res)=>{
+  if(req.pbdSession.user.role!=="admin")return res.status(403).json({error:"Hanya Administrator yang dapat menghapus data Rapor Pendidikan."});
+  try{const result=await deleteRaporData(!!req.body?.clearSnapshots,req.pbdSession.user);res.json(result);}
+  catch(e){res.status(400).json({error:e.message});}
+ });
  api.get("/api/state",(req,res)=>{
   const data=getLocalState();data.state=stateForRole(data.state,req.pbdSession.user.role);res.json(data);
  });
@@ -171,6 +176,21 @@ async function remoteRequest(method,route,body,auth=true){
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||`Host merespons ${response.status}.`);
  return data;
+}
+async function deleteRaporData(clearSnapshots,user){
+ const current=getLocalState();
+ if(!current.state)throw new Error("Tidak ada data aplikasi yang dapat diperiksa.");
+ const backupDir=path.join(dataDir(),"backups");fs.mkdirSync(backupDir,{recursive:true});
+ const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+ const backupPath=path.join(backupDir,`school-before-rapor-delete-${stamp}.sqlite`);
+ await db.backup(backupPath);
+ const next=JSON.parse(JSON.stringify(current.state));
+ const deleted={indicators:Array.isArray(next.indicators)?next.indicators.length:0,officialRecommendations:Array.isArray(next.officialRecommendations)?next.officialRecommendations.length:0,officialPriorityRecommendations:Array.isArray(next.officialPriorityRecommendations)?next.officialPriorityRecommendations.length:0,snapshots:clearSnapshots&&Array.isArray(next.snapshots)?next.snapshots.length:0};
+ next.indicators=[];next.officialRecommendations=[];next.officialPriorityRecommendations=[];next.raporMetadata={};next.selectedPriorities=[];next.roots={};
+ if(clearSnapshots)next.snapshots=[];
+ const result=setLocalState(next,current.version,user,"delete_rapor_data");
+ audit("delete_rapor_data",JSON.stringify({...deleted,clearSnapshots,backup:path.basename(backupPath)}),user);
+ return {ok:true,state:next,version:result.version,backupPath,deleted};
 }
 function createWindow(){
  const win=new BrowserWindow({width:1440,height:940,minWidth:1024,minHeight:700,title:"PBD SMART SCHOOL 3.0",
@@ -235,6 +255,11 @@ ipcMain.handle("pbd:user-create",async(_e,u)=>{
  if(networkConfig.mode==="client")return remoteRequest("POST","/api/users",u,true);
  const s=getSession(localSession?.token);if(s?.user.role!=="admin")throw new Error("Tidak berwenang.");
  const user=addUser(u);audit("create_user",user.username,s.user);return {ok:true,user};
+});
+ipcMain.handle("pbd:delete-rapor-data",async(_e,options={})=>{
+ if(networkConfig.mode==="client")return remoteRequest("POST","/api/delete-rapor-data",{clearSnapshots:!!options.clearSnapshots},true);
+ const s=getSession(localSession?.token);if(s?.user.role!=="admin")throw new Error("Hanya Administrator yang dapat menghapus data Rapor Pendidikan.");
+ return deleteRaporData(!!options.clearSnapshots,s.user);
 });
 ipcMain.handle("pbd:backup",async()=>{
  const currentUser=networkConfig.mode==="client"?remoteSessionUser:getSession(localSession?.token)?.user;
