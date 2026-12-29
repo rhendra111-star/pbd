@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBD SMART SCHOOL 3.0 — V0.6.0</title>
+<script src="../../node_modules/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#102f49;--blue:#1769aa;--cyan:#eaf5fc;--bg:#f3f6fa;--ink:#1d2b3a;--muted:#68798b;--line:#dce4ec;--green:#16845b;--amber:#b7791f;--red:#bd4545}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102f49,#1769aa);color:white;padding:20px max(18px,calc((100% - 1320px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:23px;margin:0}header p{margin:3px 0 0;color:#d8eafa}.version{border:1px solid #ffffff70;padding:6px 12px;border-radius:30px;font-size:12px}
+main{max-width:1320px;margin:20px auto;padding:0 16px}.layout{display:grid;grid-template-columns:230px 1fr;gap:16px}
+nav,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 8px #17324d08}nav{padding:10px;height:max-content;position:sticky;top:12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:8px;color:#42566a;cursor:pointer;margin:2px 0}nav button.active,nav button:hover{background:var(--cyan);color:var(--blue);font-weight:700}
+.content{min-width:0}.panel{padding:17px;margin-bottom:15px}.panel h2{font-size:17px;margin:0 0 12px}.panel h3{font-size:14px;margin:15px 0 8px}.sub{color:var(--muted);font-size:12px;margin:-6px 0 13px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:15px}.stat{padding:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:145px}label{font-size:12px;color:#526579;font-weight:650}
+input,select,textarea{font:inherit;border:1px solid #cbd6e1;border-radius:8px;padding:9px 10px;background:white;color:var(--ink);width:100%}textarea{min-height:75px;resize:vertical}
+button.primary,.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#e9f1f8;color:#245477}.btn.green{background:var(--green)}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #f2cccc}.btn.small{padding:5px 8px;font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f5f8fb;color:#506276;white-space:nowrap}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf3f8;font-size:11px}.tag.high{background:#fff0df;color:#9a5b0b}.tag.low{background:#e6f6ee;color:#16734f}.tag.red{background:#fdeaea;color:#a22}.notice{padding:10px 12px;background:#f0f7fc;border-left:3px solid var(--blue);border-radius:7px;color:#36566e;font-size:12px;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty{padding:23px;text-align:center;color:var(--muted);border:1px dashed #cbd6e1;border-radius:9px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{border:1px solid var(--line);background:white;border-radius:7px;padding:7px 10px;cursor:pointer}.tabs button.active{background:var(--cyan);color:var(--blue);border-color:#b6d8ef}
+.progress{height:8px;background:#e7edf3;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:#d99b39}.checkrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px solid var(--line)}.checkrow input{width:auto;margin-top:3px}.checkrow b{display:block}.checkrow small{color:var(--muted)}.barrow{display:grid;grid-template-columns:150px 1fr 55px;gap:8px;align-items:center;margin:8px 0;font-size:12px}.bar{height:10px;background:#e8eef4;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#2479b7}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:repeat(3,1fr)}nav button{text-align:center;padding:8px 3px;font-size:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media print{header,nav,.no-print,footer,.actions{display:none!important}body{background:white}.layout{display:block}main{margin:0;max-width:none}.panel,.stat{box-shadow:none;break-inside:avoid}.tab.hidden{display:none!important}}
+
+.auth-screen{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#102f49,#1769aa);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-screen.hidden{display:none!important}.auth-card{width:min(440px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 80px #061a2b66}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:25px}.auth-mark{width:52px;height:52px;background:#123653;color:white;border-radius:13px;display:grid;place-items:center;font-weight:800}
+.auth-brand h2{margin:0;color:#123653;font-size:19px}.auth-brand small,.auth-foot{color:#6b7b8b;font-size:11px}.auth-card h3{margin:0 0 6px}.auth-foot{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+</style></head>
+<body>
+
+<div id="auth-screen" class="auth-screen">
+ <div class="auth-card">
+  <div class="auth-brand"><div class="auth-mark">PBD</div><div><h2>PBD SMART SCHOOL</h2><small>Hybrid Offline • Secure School Workspace</small></div></div>
+  <div id="auth-login">
+   <h3>Masuk ke aplikasi</h3><p class="sub">Gunakan akun sekolah yang diberikan administrator.</p>
+   <div class="field"><label>Username</label><input id="auth-username" autocomplete="username" placeholder="Username"></div>
+   <div class="field" style="margin-top:10px"><label>Password</label><input id="auth-password" type="password" autocomplete="current-password" placeholder="Password"></div>
+   <button class="primary" style="width:100%;margin-top:14px" onclick="doLogin()">Masuk</button>
+  </div>
+  <div id="auth-bootstrap" class="hidden">
+   <h3>Buat administrator pertama</h3><p class="sub">Akun ini menjadi pengelola utama aplikasi sekolah.</p>
+   <div class="field"><label>Nama Kepala Sekolah</label><input id="boot-name" placeholder="Nama lengkap"></div>
+   <div class="field" style="margin-top:8px"><label>Username</label><input id="boot-user" placeholder="Contoh: kepsek01"></div>
+   <div class="field" style="margin-top:8px"><label>Password (minimal 10 karakter)</label><input id="boot-pass" type="password"></div>
+   <button class="primary" style="width:100%;margin-top:14px" onclick="doBootstrap()">Buat akun administrator</button>
+  </div>
+  <div style="margin-top:16px;text-align:center"><button class="btn secondary" onclick="togglePreloginNetwork()">Pengaturan koneksi ke Host Sekolah</button></div>
+  <div id="auth-network-setup" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+   <h3>Hubungkan komputer Client</h3>
+   <p class="sub">Masukkan alamat komputer Host, port, dan token pairing yang diberikan administrator.</p>
+   <div class="field"><label>IP Host</label><input id="pre-host" placeholder="192.168.1.10"></div>
+   <div class="row" style="margin-top:8px"><div class="field"><label>Port</label><input id="pre-port" value="47831" type="number"></div></div>
+   <div class="field" style="margin-top:8px"><label>Token pairing</label><input id="pre-token" placeholder="Token dari Host"></div>
+   <button class="primary" style="width:100%;margin-top:12px" onclick="connectHostBeforeLogin()">Uji koneksi dan simpan</button>
+  </div>
+  <div id="auth-message" class="notice hidden"></div>
+  <div class="auth-foot">Data sekolah disimpan secara lokal. Jangan bagikan password atau token jaringan.</div>
+ </div>
+</div>
+
+<header><div><h1>PBD SMART SCHOOL</h1><p>Perencanaan Berbasis Data • Satuan Pendidikan SD & SMP</p></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="active-user" class="version">Belum login</span><button class="btn secondary" onclick="doLogout()">Keluar</button><span class="version">VERSI 3.0 • HYBRID OFFLINE</span></div></header>
+<main><div class="layout">
+<nav class="no-print">
+<button class="active" data-tab="dashboard">▦ Dashboard</button>
+<button data-tab="profil">▤ Profil Sekolah</button>
+<button data-tab="input">⇧ Impor Rapor</button>
+<button data-tab="analisis">⌕ Analisis & Refleksi</button>
+<button data-tab="benahi">✦ Rekomendasi Benahi</button>
+<button data-tab="rkt">▣ RKT</button>
+<button data-tab="rkas">Rp RKAS</button>
+<button data-tab="ksp">▤ KSP</button>
+<button data-tab="monitor">✓ Monev & Ekspor</button>
+<button data-tab="validasi">☑ Validasi Dokumen</button>
+<button data-tab="perbandingan">⇄ Perbandingan Tahun</button>
+<button data-tab="network">⚙ Pengaturan Awal</button>
+</nav>
+<div class="content">
+<section id="dashboard" class="tab">
+<div class="stats">
+<div class="stat"><small>Indikator</small><strong id="s-total">0</strong></div><div class="stat"><small>Prioritas tinggi</small><strong id="s-high">0</strong></div><div class="stat"><small>Refleksi terisi</small><strong id="s-root">0</strong></div><div class="stat"><small>Program RKT</small><strong id="s-rkt">0</strong></div><div class="stat"><small>Total rancangan RKAS</small><strong id="s-budget">Rp0</strong></div>
+</div>
+<div class="panel"><h2>Ringkasan satuan pendidikan</h2><div class="grid2"><div><label>Nama sekolah</label><p id="d-school">Belum diisi</p><label>Jenjang / NPSN</label><p id="d-level">Belum diatur</p></div><div><label>Tahun perencanaan</label><p id="d-year">2027</p><label>Status pengolahan</label><p id="d-status"><span class="tag">Belum ada data</span></p></div></div><div class="notice">Alur PBD: identifikasi kondisi → refleksi dan validasi akar masalah → benahi → RKT → RKAS → penyelarasan KSP → monitoring. Sistem menghasilkan draf; keputusan akhir tetap melalui rapat dan persetujuan satuan pendidikan.</div></div>
+<div class="panel"><h2>Prioritas yang perlu ditindaklanjuti</h2><div id="dash-priorities" class="empty">Impor data Rapor Pendidikan untuk melihat prioritas.</div></div>
+<div class="panel"><h2>Keterhubungan dokumen</h2><div id="flow-summary" class="empty">Belum ada program perencanaan.</div></div>
+</section>
+<section id="profil" class="tab hidden"><div class="panel"><h2>Profil satuan pendidikan</h2><div class="row"><div class="field"><label>Nama sekolah</label><input id="school" placeholder="Nama satuan pendidikan"></div><div class="field"><label>NPSN</label><input id="npsn" placeholder="NPSN"></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Jenjang</label><select id="level"><option>SD</option><option>SMP</option></select></div><div class="field"><label>Tahun perencanaan</label><select id="year"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></div><div class="field"><label>Kabupaten/Kota</label><input id="region" placeholder="Kabupaten/Kota"></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Nama kepala sekolah</label><input id="principal" placeholder="Nama kepala sekolah"></div><div class="field"><label>Ketua tim PBD</label><input id="teamlead" placeholder="Nama ketua tim"></div></div><div class="actions"><button class="primary" onclick="saveProfile()">Simpan profil</button></div></div></section>
+<section id="input" class="tab hidden">
+<div class="panel"><h2>Impor data Rapor Pendidikan</h2><p class="sub">Impor langsung file Excel Rapor Pendidikan Kemendikdasmen. Format laporan resmi dengan sheet 2. LAPORAN RAPOR, 2.1 REKOM. KESELURUHAN, dan 2.2 REKOM. PRIORITAS dipetakan otomatis.</p><div class="field"><label>Pilih file</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></div><div class="actions"><button class="primary" onclick="importFile()">Impor dan petakan kolom</button><button class="btn secondary" onclick="downloadTemplate()">Unduh template CSV</button><button class="btn secondary" onclick="loadDemo()">Muat data simulasi</button></div><div class="notice">Format resmi dikenali berdasarkan nama sheet dan posisi kolom pada workbook. Sistem membaca kode/nama indikator, capaian, skor 2026, definisi capaian, perubahan skor 2025, skor 2025, peringkat kabupaten/kota dan nasional, sumber data, rekomendasi keseluruhan, rekomendasi prioritas, akar masalah, inspirasi Benahi, tautan referensi, serta padanan kegiatan ARKAS. File asli tidak diubah.</div><div id="import-msg"></div></div>
+<div class="panel"><h2>Data hasil impor</h2><div id="data-preview" class="empty">Belum ada data.</div></div>
+</section>
+<section id="analisis" class="tab hidden">
+<div class="panel"><h2>Identifikasi dan pemilihan prioritas</h2><p class="sub">Klasifikasi awal membaca label/kategori dari file. Jika label tidak tersedia, indikator ditandai perlu verifikasi—bukan diputuskan otomatis hanya dari skor.</p><div class="row"><div class="field"><label>Filter status</label><select id="filter-priority" onchange="renderAnalysis()"><option value="all">Semua indikator</option><option value="high">Prioritas tinggi</option><option value="medium">Perlu ditinjau</option><option value="review">Perlu verifikasi</option><option value="low">Relatif baik</option></select></div><div class="field"><label>Cari indikator</label><input id="search-indicator" oninput="renderAnalysis()" placeholder="Ketik nama indikator..."></div></div><div id="analysis-table" style="margin-top:12px" class="empty">Impor data terlebih dahulu.</div></div>
+<div class="panel"><h2>Refleksi dan validasi akar masalah</h2><div class="field"><label>Pilih indikator</label><select id="root-indicator" onchange="loadRootForm()"></select></div><div class="grid2" style="margin-top:10px"><div class="field"><label>Kondisi / bukti capaian</label><textarea id="root-condition" placeholder="Apa kondisi yang terlihat dari data?"></textarea></div><div class="field"><label>Faktor yang berkontribusi</label><textarea id="root-cause" placeholder="Apa kemungkinan penyebabnya berdasarkan diskusi/bukti?"></textarea></div></div><div class="grid2" style="margin-top:10px"><div class="field"><label>Bukti pendukung tambahan</label><textarea id="root-evidence" placeholder="Asesmen, observasi kelas, wawancara, supervisi, data kehadiran..."></textarea></div><div class="field"><label>Kesepakatan hasil refleksi</label><textarea id="root-agreement" placeholder="Kesimpulan rapat tim dan alasan memilih masalah ini..."></textarea></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Status validasi</label><select id="root-validated"><option>Belum divalidasi</option><option>Sudah dibahas tim</option><option>Disepakati sebagai akar masalah</option></select></div><div class="field"><label>Prioritas sekolah</label><select id="root-priority"><option>Tinggi</option><option>Sedang</option><option>Pemantauan</option></select></div></div><div class="actions"><button class="primary" onclick="saveRoot()">Simpan refleksi</button></div></div>
+</section>
+<section id="benahi" class="tab hidden"><div class="panel"><h2>Rekomendasi kegiatan benahi</h2><p class="sub">Rekomendasi awal untuk memantik diskusi. Pilih hanya kegiatan yang sesuai dengan akar masalah yang telah divalidasi dan kemampuan sekolah.</p><div class="row"><div class="field"><label>Indikator prioritas</label><select id="benahi-indicator" onchange="showBenahi()"></select></div></div><div id="benahi-suggestions" class="empty" style="margin-top:12px">Pilih indikator.</div></div><div class="panel"><h2>Tambahkan rekomendasi terpilih ke RKT</h2><div class="field"><label>Nama kegiatan</label><input id="benahi-name" placeholder="Nama kegiatan yang akan dilakukan"></div><div class="field" style="margin-top:9px"><label>Tujuan / perubahan yang diharapkan</label><textarea id="benahi-goal" placeholder="Hasil terukur yang ingin dicapai"></textarea></div><div class="row" style="margin-top:9px"><div class="field"><label>Indikator terkait</label><select id="benahi-link"></select></div><div class="field"><label>Waktu</label><select id="benahi-time"><option>Triwulan I</option><option>Triwulan II</option><option>Triwulan III</option><option>Triwulan IV</option><option>Sepanjang tahun</option></select></div><div class="field"><label>Penanggung jawab</label><input id="benahi-owner" placeholder="Tim / guru / kepala sekolah"></div></div><div class="actions"><button class="primary" onclick="addBenahiRkt()">Masukkan ke RKT</button></div></div></section>
+<section id="rkt" class="tab hidden"><div class="panel"><h2>Rencana Kerja Tahunan</h2><div class="row"><div class="field"><label>Nama program / kegiatan</label><input id="rkt-name" placeholder="Nama kegiatan"></div><div class="field"><label>Indikator terkait</label><select id="rkt-indicator"></select></div></div><div class="row" style="margin-top:9px"><div class="field"><label>Tujuan / hasil</label><input id="rkt-goal" placeholder="Hasil yang diharapkan"></div><div class="field"><label>Waktu pelaksanaan</label><select id="rkt-time"><option>Triwulan I</option><option>Triwulan II</option><option>Triwulan III</option><option>Triwulan IV</option><option>Sepanjang tahun</option></select></div><div class="field"><label>Penanggung jawab</label><input id="rkt-owner" placeholder="PIC"></div></div><div class="row" style="margin-top:9px"><div class="field"><label>Target / indikator keberhasilan</label><input id="rkt-target" placeholder="Contoh: 100% guru menerapkan..."></div><div class="field"><label>Sumber kegiatan</label><select id="rkt-source"><option>Prioritas PBD</option><option>Program rutin sekolah</option><option>Evaluasi internal</option></select></div></div><div class="actions"><button class="primary" onclick="addRkt()">Tambah kegiatan</button><button class="btn secondary" onclick="generateSuggestions()">Buat draf dari prioritas tervalidasi</button></div></div><div class="panel"><h2>Daftar RKT</h2><div id="rkt-table" class="empty">Belum ada program.</div></div></section>
+<section id="rkas" class="tab hidden"><div class="panel"><h2>Rancangan RKAS</h2><div class="row"><div class="field"><label>Kegiatan RKT</label><select id="budget-rkt" onchange="syncRkasMapping()"></select></div><div class="field"><label>Uraian belanja</label><input id="budget-desc" placeholder="Komponen barang/jasa"></div></div><div id="rkas-mapping" class="notice" style="margin-top:10px">Pilih kegiatan RKT untuk melihat padanan ARKAS dari Rapor Pendidikan.</div><div class="row" style="margin-top:9px"><div class="field"><label>Pilih kegiatan padanan ARKAS dari rekomendasi</label><select id="budget-arkas-choice"><option value="">Pilih kegiatan RKT terlebih dahulu</option></select></div><div class="field" style="align-self:end"><button class="secondary" type="button" onclick="applyArkasChoice()">Gunakan padanan untuk uraian</button></div></div><div class="row" style="margin-top:9px"><div class="field"><label>Volume</label><input id="budget-vol" type="number" min="0" step="any" value="1"></div><div class="field"><label>Satuan</label><input id="budget-unit" placeholder="paket/orang/unit"></div><div class="field"><label>Harga satuan (Rp)</label><input id="budget-price" type="number" min="0" value="0"></div><div class="field"><label>Sumber dana</label><select id="budget-source"><option>Perlu verifikasi</option><option>BOSP Reguler</option><option>BOSP Kinerja</option><option>APBD</option><option>Sumber sah lainnya</option></select></div></div><div class="row" style="margin-top:9px"><div class="field"><label>Kode rekening (opsional)</label><input id="budget-code" placeholder="Isi setelah verifikasi kode resmi"></div><div class="field"><label>Catatan kepatuhan</label><input id="budget-note" placeholder="Juknis, standar harga, batasan komponen..."></div></div><div class="actions"><button class="primary" onclick="addBudget()">Tambah komponen anggaran</button></div><div class="notice">Belum merupakan dokumen ARKAS resmi. Kode rekening, komponen yang diperbolehkan, standar harga, pagu dan sumber dana wajib diperiksa berdasarkan juknis serta aplikasi resmi tahun berjalan.</div></div><div class="panel"><h2>Rincian anggaran dan rekap</h2><div id="budget-table" class="empty">Belum ada anggaran.</div></div></section>
+<section id="ksp" class="tab hidden"><div class="panel"><h2>Draf Kerangka Kurikulum Satuan Pendidikan (KSP)</h2><p class="sub">Isi dan sesuaikan dengan regulasi kurikulum yang berlaku, karakteristik sekolah, serta keputusan satuan pendidikan.</p><div class="field"><label>Analisis karakteristik satuan pendidikan</label><textarea id="ksp-context" placeholder="Peserta didik, pendidik, sarana, lingkungan, kondisi sosial, capaian Rapor Pendidikan..."></textarea></div><div class="field" style="margin-top:9px"><label>Visi, misi, dan tujuan satuan pendidikan</label><textarea id="ksp-vision" placeholder="Visi, misi, tujuan jangka menengah dan tahunan..."></textarea></div><div class="field" style="margin-top:9px"><label>Pengorganisasian pembelajaran</label><textarea id="ksp-org" placeholder="Intrakurikuler, kokurikuler, ekstrakurikuler, beban belajar, kalender..."></textarea></div><div class="field" style="margin-top:9px"><label>Perencanaan pembelajaran dan asesmen</label><textarea id="ksp-strategy" placeholder="Pendekatan pembelajaran, asesmen awal, formatif, sumatif, tindak lanjut..."></textarea></div><div class="field" style="margin-top:9px"><label>Program peningkatan mutu yang diturunkan dari PBD/RKT</label><textarea id="ksp-program" placeholder="Hubungkan program literasi/numerasi/iklim sekolah/kualitas pembelajaran dengan RKT..."></textarea></div><div class="field" style="margin-top:9px"><label>Evaluasi, pendampingan, dan pengembangan profesional</label><textarea id="ksp-eval" placeholder="Supervisi, refleksi guru, komunitas belajar, evaluasi berkala..."></textarea></div><div class="field" style="margin-top:9px"><label>Hasil kesepakatan warga sekolah / berita acara rapat</label><textarea id="ksp-agreement" placeholder="Tuliskan tanggal rapat, pihak yang terlibat, masalah prioritas yang disepakati, pertimbangan, dan keputusan sekolah..."></textarea></div><div class="field" style="margin-top:9px"><label>Keterkaitan prioritas PBD dengan karakteristik dan tujuan sekolah</label><textarea id="ksp-alignment" placeholder="Jelaskan bagaimana hasil Rapor Pendidikan dan prioritas yang dipilih mendukung visi, misi, tujuan, serta kebutuhan murid..."></textarea></div><div class="actions"><button class="primary" onclick="saveKsp()">Simpan KSP</button><button class="btn secondary" onclick="autofillKsp()">Isi ringkasan PBD ke KSP</button></div></div></section>
+<section id="monitor" class="tab hidden"><div class="panel"><h2>Monitoring dan evaluasi program</h2><p class="sub">Perbarui status, realisasi, bukti, dan catatan tindak lanjut.</p><div id="monitor-table" class="empty">Belum ada kegiatan RKT.</div></div><div class="panel"><h2>Ekspor paket perencanaan</h2><div class="actions"><button class="primary" onclick="exportCsv('indikator')">Indikator PBD CSV</button><button class="primary" onclick="exportCsv('rkt')">RKT CSV</button><button class="primary" onclick="exportCsv('rkas')">RKAS CSV</button><button class="primary" onclick="exportCsv('ksp')">KSP CSV</button><button class="btn green" onclick="printPack()">Cetak paket / PDF</button><button class="btn secondary" onclick="exportWord()">Unduh paket Word (.doc)</button><button class="primary" onclick="generateRktWord()">RKT Word</button><button class="primary" onclick="generateKspWord()">KSP Word</button><button class="primary" onclick="generateRkasExcel()">RKAS Excel</button><button class="btn secondary" onclick="exportJson()">Backup JSON</button><button class="btn secondary" onclick="desktopBackup()">Backup Desktop</button><button class="btn secondary" onclick="desktopRestore()">Restore Desktop</button><label class="btn secondary" style="cursor:pointer">Pulihkan JSON<input type="file" accept=".json" style="display:none" onchange="restoreJson(event)"></label></div><div class="notice">Gunakan Cetak → Save as PDF pada browser. Untuk Word, ekspor CSV dapat dibuka di Excel; paket naratif dapat dicetak sebagai PDF. Format resmi pemerintah/daerah harus disesuaikan secara manual jika berbeda.</div></div></section>
+
+<section id="validasi" class="tab hidden">
+<div class="panel"><h2>Validasi keterhubungan perencanaan</h2>
+<p class="sub">Pemeriksaan kelengkapan dan konsistensi sebelum dokumen dibahas/disahkan. Checklist ini membantu QC internal, bukan pengesahan otomatis.</p>
+<div id="validation-summary" class="notice">Pemeriksaan akan diperbarui berdasarkan data yang tersimpan.</div>
+<div id="validation-list"></div>
+<div class="actions"><button class="primary" onclick="runValidation()">Periksa ulang dokumen</button><button class="btn secondary" onclick="exportValidation()">Unduh hasil validasi CSV</button></div>
+</div>
+<div class="panel"><h2>Jejak keterhubungan indikator → akar masalah → Benahi → RKT → RKAS</h2><div id="trace-table" class="empty">Belum ada data.</div></div>
+<div class="panel"><h2>Lembar pengesahan dokumen</h2><p class="sub">Lengkapi nama dan tanggal. Kolom tanda tangan disediakan untuk dicetak dan ditandatangani secara manual.</p>
+<div class="grid2">
+<div class="field"><label>Kepala Sekolah</label><input id="approval-principal" placeholder="Nama lengkap Kepala Sekolah"></div>
+<div class="field"><label>NIP Kepala Sekolah (jika ada)</label><input id="approval-principal-nip" placeholder="NIP"></div>
+<div class="field"><label>Ketua Tim PBD / Tim Pengembang Sekolah</label><input id="approval-team" placeholder="Nama lengkap ketua tim"></div>
+<div class="field"><label>NIP Ketua Tim (jika ada)</label><input id="approval-team-nip" placeholder="NIP"></div>
+<div class="field"><label>Tempat pengesahan</label><input id="approval-place" placeholder="Kabupaten/Kota"></div>
+<div class="field"><label>Tanggal pengesahan</label><input id="approval-date" type="date"></div>
+</div>
+<div class="actions"><button class="primary" onclick="saveApproval()">Simpan data pengesahan</button></div>
+</div>
+<div class="panel"><h2>Generator dokumen terpisah</h2><p class="sub">Hasil Word-compatible (.doc) dan Excel (.xlsx) dibuat dari data yang sama. Buka hasil .doc menggunakan Microsoft Word atau LibreOffice Writer.</p>
+<div class="actions">
+<button class="primary" onclick="generateRktWord()">Unduh RKT Word</button>
+<button class="primary" onclick="generateKspWord()">Unduh KSP Word</button>
+<button class="primary" onclick="generateRkasExcel()">Unduh RKAS Excel</button>
+</div>
+<div class="notice">Dokumen merupakan draf untuk diperiksa. Format .doc menggunakan HTML kompatibel Word agar generator tetap dapat berjalan offline tanpa memasang komponen tambahan.</div>
+</div>
+</section>
+<section id="perbandingan" class="tab hidden">
+<div class="panel"><h2>Perbandingan capaian antar tahun</h2>
+<p class="sub">Impor data dari tahun berbeda dan simpan sebagai snapshot tahun. Perbandingan hanya sah jika definisi indikator dan metode pengukuran setara.</p>
+<div class="row"><div class="field"><label>Tahun snapshot</label><input id="snapshot-year" type="number" min="2000" max="2100" placeholder="2026"></div><div class="field"><label>Catatan sumber</label><input id="snapshot-note" placeholder="Contoh: Rapor Pendidikan unduhan resmi"></div></div>
+<div class="actions"><button class="primary" onclick="saveSnapshot()">Simpan snapshot tahun ini</button><button class="btn secondary" onclick="renderSnapshots()">Muat perbandingan</button></div>
+<div id="snapshot-list" style="margin-top:12px"></div>
+<div id="compare-table" style="margin-top:12px" class="empty">Simpan minimal dua snapshot tahun untuk membandingkan.</div>
+</div>
+</section>
+
+</div></div></main><footer>PBD SMART SCHOOL 3.0 • Prototipe lokal • Validasi manusia diperlukan sebelum pengesahan dokumen.</footer>
+<script>
+const S={profile:{school:'',npsn:'',level:'SD',year:'2027',region:'',principal:'',teamlead:''},indicators:[],officialRecommendations:[],officialPriorityRecommendations:[],raporMetadata:{},roots:{},selectedPriorities:[],rkt:[],budgets:[],ksp:{},approvals:{},snapshots:[]};
+const $=id=>document.getElementById(id);
+function save(){
+  localStorage.setItem('pbd-smart-school-v3',JSON.stringify(S));
+  if(window.pbdDesktop?.saveState){
+    const snapshot=JSON.parse(JSON.stringify(S));
+    PBD_SAVE_QUEUE=PBD_SAVE_QUEUE.then(()=>window.pbdDesktop.saveState(snapshot,PBD_VERSION))
+      .then(r=>{if(r?.version)PBD_VERSION=r.version;})
+      .catch(err=>{
+        console.error('SQLite save failed:',err);
+        if(String(err.message||err).includes('CONFLICT')){if(confirm('Data telah berubah di komputer lain. Muat ulang data terbaru sekarang?'))load();}
+        else alert('Penyimpanan gagal: '+err.message);
+      });
+  }
+  render();
+}
+async function load(){
+  try {
+    let persisted = null;
+    if(window.pbdDesktop?.loadState) persisted = await window.pbdDesktop.loadState();
+    if(persisted?.state){Object.assign(S,persisted.state);PBD_VERSION=persisted.version||0;}
+    else if(persisted && persisted.profile) Object.assign(S,persisted);
+    else {
+      let x=JSON.parse(localStorage.getItem('pbd-smart-school-v3'));
+      if(x) Object.assign(S,x);
+    }
+    S.snapshots=S.snapshots||[];S.approvals=S.approvals||{};S.selectedPriorities=S.selectedPriorities||[];
+  } catch(e) { console.error('Load state failed:',e); }
+  fillProfile();
+  if($('snapshot-year')) $('snapshot-year').value=S.profile.year;
+  render();
+  fillKsp();
+  fillApproval();
+}
+function fillProfile(){Object.keys(S.profile).forEach(k=>{if($(k))$(k).value=S.profile[k]||''})}
+function saveProfile(){Object.keys(S.profile).forEach(k=>S.profile[k]=$(k).value.trim());save();alert('Profil disimpan.')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='validasi')runValidation();if(b.dataset.tab==='perbandingan')renderSnapshots()});
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function pick(o,keys){let ks=Object.keys(o);for(let k of keys){let f=ks.find(x=>norm(x)===norm(k));if(f)return o[f]}return ''}
+function classify(label){let l=String(label||'').toLowerCase();if(/perlu.*(intervensi|perbaikan)|rendah|kurang|merah|prioritas tinggi/.test(l))return'high';if(/sedang|cukup|perlu peningkatan|kuning/.test(l))return'medium';if(/baik|tinggi|hijau|sudah baik/.test(l))return'low';return'review'}
+function normalizeRows(rows){return rows.map((o,i)=>{let indicator=pick(o,['indikator','nama indikator','nama_indikator','aspek','komponen','indicator','name']);return{id:'i'+Date.now()+'_'+i,code:String(pick(o,['kode indikator','kode','id indikator'])),indicator:String(indicator||''),domain:String(pick(o,['domain','dimensi','aspek'])) ,score:String(pick(o,['capaian','nilai','skor','score','hasil'])),label:String(pick(o,['kategori','label','predikat','status','capaian kategori'])),year:String(pick(o,['tahun','year'])||S.profile.year),target:String(pick(o,['target','target capaian'])),recommendation:String(pick(o,['rekomendasi benahi','rekomendasi','benahi'])) ,priority:classify(pick(o,['kategori','label','predikat','status','capaian kategori']))}}).filter(x=>x.indicator)}
+function cellText(v){return String(v??'').trim()}
+function splitIndicatorTitle(v){let a=cellText(v).split(/\r?\n/);return {name:(a.shift()||'').trim(),definition:a.join(' ').trim()}}
+function parseOfficialRecommendationSheet(wb,sheetName){
+ const ws=wb.Sheets[sheetName];if(!ws)return [];
+ const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+ const out=[];
+ for(let i=7;i<rows.length;i++){
+  const r=rows[i]||[];
+  if(!cellText(r[0])&&!cellText(r[1]))continue;
+  if(!cellText(r[1]))continue;
+  out.push({
+   number:cellText(r[0]),priorityIndicator:cellText(r[1]),achievement:cellText(r[2]),score:cellText(r[3]),
+   causeLevel1:cellText(r[4]),causeLevel2:cellText(r[5]),benahi:cellText(r[6]),
+   inspiration:cellText(r[7]),referenceUrl:cellText(r[8]),arkas:cellText(r[9]),
+   sourceSheet:sheetName
+  });
+ }
+ return out;
+}
+function parseOfficialPbdWorkbook(wb,fileName){
+ const reportName='2. LAPORAN RAPOR';
+ const ws=wb.Sheets[reportName];
+ if(!ws)throw Error('Sheet "2. LAPORAN RAPOR" tidak ditemukan. Pastikan file merupakan unduhan Rapor Pendidikan Kemendikdasmen.');
+ const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+ const title=cellText((rows[0]||[])[0]);
+ if(!/LAPORAN\s+RAPOR\s+PENDIDIKAN/i.test(title))throw Error('Judul sheet laporan tidak sesuai format Rapor Pendidikan Kemendikdasmen.');
+ const metaMatch=title.match(/LAPORAN\s+RAPOR\s+PENDIDIKAN\s+(.+?)\s+TAHUN\s+(\d{4})/i);
+ const metadata={
+  title,school:metaMatch?metaMatch[1].trim():'',
+  year:metaMatch?metaMatch[2]:'',
+  level:metaMatch?( /^SMP\b/i.test(metaMatch[1].trim())?'SMP':(/^SD\b/i.test(metaMatch[1].trim())?'SD':'')):'',
+  npsn:(String(fileName||'').match(/(?:^|[^0-9])(\d{8})(?:[^0-9]|$)/)||[])[1]||'',
+  reportUpdated:cellText((rows[4]||[])[9]).replace(/^Laporan diperbarui\s*/i,'')
+ };
+ const indicators=[];let current=null;
+ for(let i=7;i<rows.length;i++){
+  const r=rows[i]||[];
+  const code=cellText(r[0]), rawName=cellText(r[1]);
+  if(!code){
+   if(current&&rawName){
+    current.subIndicators.push({name:splitIndicatorTitle(rawName).name,definition:splitIndicatorTitle(rawName).definition,
+      achievement:cellText(r[2]),score:cellText(r[3]),definitionAchievement:cellText(r[4]),
+      change:cellText(r[5]),score2025:cellText(r[6])});
+   }
+   continue;
+  }
+  if(!rawName)continue;
+  const titleParts=splitIndicatorTitle(rawName);
+  const codeParts=code.split('.');
+  const group=codeParts[0]||'';
+  const isScore=/\.skor$/i.test(code);
+  current={
+   id:'rapor_'+code.replace(/[^a-z0-9]/gi,'_'),code,indicator:titleParts.name||rawName,
+   definition:titleParts.definition,domain:'',groupCode:group,
+   label:cellText(r[2]),score:cellText(r[3]),definitionAchievement:cellText(r[4]),
+   change:cellText(r[5]),score2025:cellText(r[6]),rankDistrict:cellText(r[7]),
+   rankNational:cellText(r[8]),dataSource:cellText(r[9]),year:metadata.year||'',
+   priority:classify(cellText(r[2])),isScore,subIndicators:[]
+  };
+  indicators.push(current);
+ }
+ if(!indicators.length)throw Error('Tidak ditemukan baris indikator pada sheet laporan.');
+ const overall=parseOfficialRecommendationSheet(wb,'2.1 REKOM. KESELURUHAN');
+ const priority=parseOfficialRecommendationSheet(wb,'2.2 REKOM. PRIORITAS');
+ return {metadata,indicators,overall,priority};
+}
+async function importFile(){
+ let f=$('file').files[0];if(!f)return alert('Pilih file.');
+ try{
+  const ext=f.name.toLowerCase();
+  if(ext.endsWith('.xlsx')||ext.endsWith('.xls')){
+   if(!window.XLSX)throw Error('Pustaka Excel lokal belum termuat. Periksa instalasi aplikasi.');
+   const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
+   const sheetNames=wb.SheetNames||[];
+   if(sheetNames.includes('2. LAPORAN RAPOR')){
+    const parsed=parseOfficialPbdWorkbook(wb,f.name);
+    S.indicators=parsed.indicators;
+    S.selectedPriorities=[];
+    S.officialRecommendations=parsed.overall;
+    S.officialPriorityRecommendations=parsed.priority;
+    S.raporMetadata=parsed.metadata;
+    if(parsed.metadata.school)S.profile.school=parsed.metadata.school;
+    if(parsed.metadata.npsn)S.profile.npsn=parsed.metadata.npsn;
+    if(parsed.metadata.level)S.profile.level=parsed.metadata.level;
+    if(parsed.metadata.year)S.profile.year=parsed.metadata.year;
+    save();fillProfile();
+    $('import-msg').innerHTML='<div class="notice"><b>Impor Rapor Pendidikan resmi berhasil.</b><br>'+
+      'Sekolah: '+esc(parsed.metadata.school||'Nama sekolah tidak terbaca')+
+      ' • Jenjang terdeteksi: '+esc(parsed.metadata.level||'Periksa profil')+
+      ' • Tahun: '+esc(parsed.metadata.year||'Tidak terbaca')+
+      (parsed.metadata.npsn?' • NPSN: '+esc(parsed.metadata.npsn):' • NPSN perlu dikonfirmasi')+
+      '<br>Indikator/skor: '+parsed.indicators.length+
+      ' • Rekomendasi keseluruhan: '+parsed.overall.length+
+      ' • Rekomendasi prioritas: '+parsed.priority.length+
+      '<br>Data indikator dan rekomendasi resmi disimpan. Periksa kembali profil sekolah dan hasil pemetaan sebelum menyusun RKT/RKAS/KSP.</div>';
+    return;
+   }
+   const first=sheetNames[0];const rows=XLSX.utils.sheet_to_json(wb.Sheets[first],{defval:''});
+   const d=normalizeRows(rows);if(!d.length)throw Error('Format Excel tidak dikenali. Gunakan template Rapor Pendidikan resmi atau format tabel indikator dan capaian.');
+   S.indicators=d;S.officialRecommendations=[];S.officialPriorityRecommendations=[];S.raporMetadata={};
+  }else if(ext.endsWith('.json')){
+   let j=JSON.parse(await f.text());let rows=Array.isArray(j)?j:(j.data||j.rows||[]);
+   const d=normalizeRows(rows);if(!d.length)throw Error('Kolom indikator tidak ditemukan pada JSON.');
+   S.indicators=d;S.officialRecommendations=[];S.officialPriorityRecommendations=[];S.raporMetadata={};
+  }else if(ext.endsWith('.csv')){
+   let rows=parseCsv(await f.text());const d=normalizeRows(rows);
+   if(!d.length)throw Error('Kolom indikator tidak ditemukan pada CSV.');
+   S.indicators=d;S.officialRecommendations=[];S.officialPriorityRecommendations=[];S.raporMetadata={};
+  }else throw Error('Format file belum didukung.');
+  save();
+  $('import-msg').innerHTML='<div class="notice">Berhasil mengimpor '+S.indicators.length+' indikator. File ini menggunakan format tabel umum, bukan struktur lengkap workbook Rapor Pendidikan resmi. Rekomendasi resmi tidak tersedia dari file tersebut.</div>';
+ }catch(e){
+  $('import-msg').innerHTML='<div class="notice" style="border-color:#bd4545">'+esc(e.message)+'</div>';
+ }
+}
+function parseCsv(t){let lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());let p=line=>{let a=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c=='"'&&line[i+1]=='"'&&q){v+='"';i++}else if(c=='"')q=!q;else if(c==','&&!q){a.push(v);v=''}else v+=c}a.push(v);return a};let h=p(lines.shift());return lines.map(l=>Object.fromEntries(p(l).map((v,i)=>[h[i],v])))}
+function loadDemo(){S.indicators=normalizeRows([{indikator:'Kemampuan literasi',domain:'Hasil belajar',capaian:'48',kategori:'Perlu intervensi khusus',tahun:S.profile.year},{indikator:'Kemampuan numerasi',domain:'Hasil belajar',capaian:'56',kategori:'Perlu peningkatan',tahun:S.profile.year},{indikator:'Iklim keamanan sekolah',domain:'Iklim sekolah',capaian:'72',kategori:'Baik',tahun:S.profile.year},{indikator:'Kualitas pembelajaran',domain:'Kualitas pembelajaran',capaian:'51',kategori:'Sedang',tahun:S.profile.year},{indikator:'Karakter peserta didik',domain:'Karakter',capaian:'68',kategori:'Baik',tahun:S.profile.year}]);save();$('import-msg').innerHTML='<div class="notice">Data simulasi dimuat, bukan data resmi.</div>'}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function badge(p){let t={high:'Prioritas tinggi',medium:'Perlu ditinjau',low:'Relatif baik',review:'Perlu verifikasi'};return'<span class="tag '+(p==='high'?'high':p==='low'?'low':'')+'">'+(t[p]||p)+'</span>'}
+function table(h,rows){return'<div class="tablewrap"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function rupiah(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0)}
+function fillSelects(){
+ ['root-indicator','rkt-indicator','benahi-link'].forEach(id=>$(id).innerHTML=S.indicators.map(x=>`<option value="${x.id}">${esc(x.code)} • ${esc(x.indicator)}</option>`).join(''));
+ let selected=(S.selectedPriorities||[]).length?S.indicators.filter(x=>S.selectedPriorities.includes(x.id)):S.indicators;
+ $('benahi-indicator').innerHTML=selected.map(x=>`<option value="${x.id}">${esc(x.code)} • ${esc(x.indicator)}</option>`).join('');
+ $('budget-rkt').innerHTML=S.rkt.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+}
+function render(){ $('d-school').textContent=S.profile.school||'Belum diisi';$('d-level').textContent=(S.profile.level||'')+' / '+(S.profile.npsn||'NPSN belum diisi');$('d-year').textContent=S.profile.year;$('d-status').innerHTML=S.indicators.length?'<span class="tag low">Data tersedia</span>':'<span class="tag">Belum ada data</span>';
+$('s-total').textContent=S.indicators.length;$('s-high').textContent=S.indicators.filter(x=>x.priority==='high').length;$('s-root').textContent=Object.keys(S.roots).filter(k=>S.roots[k].cause||S.roots[k].agreement).length;$('s-rkt').textContent=S.rkt.length;$('s-budget').textContent=rupiah(S.budgets.reduce((a,b)=>a+b.total,0));
+let p=S.indicators.filter(x=>x.priority!=='low').slice(0,7);$('dash-priorities').innerHTML=p.length?table(['Indikator','Domain','Capaian','Kategori','Status refleksi'],p.map(x=>[esc(x.indicator),esc(x.domain),esc(x.score),esc(x.label),S.roots[x.id]?.cause?'Terisi':'Belum'])):'<div class="empty">Belum ada indikator prioritas.</div>';
+$('data-preview').innerHTML=S.indicators.length?table(['Kode','Indikator','Capaian','Skor 2026','Perubahan vs 2025','Skor 2025','Peringkat Kab/Kota','Peringkat Nasional','Rincian subindikator','Prioritas'],S.indicators.map(x=>[esc(x.code),esc(x.indicator),esc(x.label),esc(x.score),esc(x.change),esc(x.score2025),esc(x.rankDistrict),esc(x.rankNational),String((x.subIndicators||[]).length),badge(x.priority)])):'<div class="empty">Belum ada data.</div>';
+fillSelects();renderAnalysis();renderRkt();renderBudget();renderMonitor();if($('budget-rkt'))syncRkasMapping();$('flow-summary').innerHTML=S.rkt.length?'<p><b>'+S.rkt.length+'</b> program RKT • <b>'+S.budgets.length+'</b> komponen anggaran • <b>'+Object.keys(S.roots).length+'</b> catatan refleksi.</p><p>KSP: '+(Object.keys(S.ksp).filter(k=>S.ksp[k]).length?'sudah memiliki isian':'belum diisi')+'</p>':'<div class="empty">Tambahkan program RKT untuk membangun keterhubungan dokumen.</div>'}
+function togglePriority(id,checked){
+ S.selectedPriorities=S.selectedPriorities||[];
+ if(checked&&!S.selectedPriorities.includes(id))S.selectedPriorities.push(id);
+ if(!checked)S.selectedPriorities=S.selectedPriorities.filter(x=>x!==id);
+ save();
+}
+function renderAnalysis(){
+ let f=$('filter-priority').value,q=$('search-indicator').value.toLowerCase();
+ let a=S.indicators.filter(x=>(f==='all'||x.priority===f)&&x.indicator.toLowerCase().includes(q));
+ $('analysis-table').innerHTML=a.length?'<div class="actions"><button class="secondary" onclick="selectVisiblePriorities(true)">Pilih semua hasil filter</button><button class="secondary" onclick="selectVisiblePriorities(false)">Kosongkan pilihan</button><span class="tag">'+(S.selectedPriorities||[]).length+' indikator dipilih</span></div>'+
+ table(['Pilih','Indikator','Domain','Capaian','Label','Status refleksi'],a.map(x=>[
+  `<input type="checkbox" aria-label="Pilih ${esc(x.indicator)}" ${((S.selectedPriorities||[]).includes(x.id))?'checked':''} onchange="togglePriority('${x.id}',this.checked)">`,
+  esc(x.code)+'<br>'+esc(x.indicator),esc(x.domain),esc(x.score),esc(x.label),S.roots[x.id]?.validated||'Belum'
+ ])):'<div class="empty">Tidak ada data yang cocok.</div>';
+}
+function selectVisiblePriorities(checked){
+ let f=$('filter-priority').value,q=$('search-indicator').value.toLowerCase();
+ let visible=S.indicators.filter(x=>(f==='all'||x.priority===f)&&x.indicator.toLowerCase().includes(q)).map(x=>x.id);
+ S.selectedPriorities=S.selectedPriorities||[];
+ S.selectedPriorities=checked?[...new Set([...S.selectedPriorities,...visible])]:S.selectedPriorities.filter(id=>!visible.includes(id));
+ save();
+}
+function loadRootForm(){let r=S.roots[$('root-indicator').value]||{};['condition','cause','evidence','agreement','validated','priority'].forEach(k=>{let el=$('root-'+k);if(el)el.value=r[k]|| (k==='validated'?'Belum divalidasi':k==='priority'?'Tinggi':'')})}
+function saveRoot(){let id=$('root-indicator').value;if(!id)return alert('Pilih indikator.');S.roots[id]={};['condition','cause','evidence','agreement','validated','priority'].forEach(k=>S.roots[id][k]=$('root-'+k).value);save();alert('Refleksi tersimpan.')}
+const genericTips=['Lakukan telaah hasil asesmen dan pekerjaan murid untuk menemukan kesenjangan pembelajaran.','Adakan diskusi/komunitas belajar guru untuk merancang strategi pembelajaran yang sesuai kebutuhan murid.','Susun rencana tindak lanjut, pendampingan, dan pemantauan penerapan di kelas.'];
+function suggestions(x){let n=x.indicator.toLowerCase();if(/literasi|membaca|teks/.test(n))return['Penguatan pembelajaran literasi melalui pemahaman teks dan praktik membaca terarah.','Pengembangan kapasitas guru dalam strategi membaca pemahaman lintas mata pelajaran.','Pengadaan/pemanfaatan bahan bacaan sesuai kebutuhan dan tingkat kemampuan murid.'];if(/numerasi|matematika/.test(n))return['Penguatan numerasi kontekstual melalui pemecahan masalah dalam pembelajaran.','Komunitas belajar guru untuk merancang asesmen dan pembelajaran numerasi.','Pemanfaatan alat peraga dan konteks lingkungan untuk mengembangkan penalaran matematis.'];if(/keamanan|perundungan|kekerasan/.test(n))return['Penguatan kebijakan, prosedur pencegahan, pelaporan, dan tindak lanjut kekerasan di sekolah.','Edukasi warga sekolah tentang relasi sehat, perlindungan, dan budaya aman.','Penguatan mekanisme partisipasi murid dan komunikasi dengan orang tua.'];if(/pembelajaran|pedagog|guru/.test(n))return['Penguatan kompetensi guru dalam pembelajaran aktif, diferensiasi, dan asesmen formatif.','Pelaksanaan observasi kelas, refleksi, dan umpan balik sejawat.','Pengembangan komunitas belajar untuk berbagi praktik pembelajaran efektif.'];if(/karakter|iklim|kebinekaan/.test(n))return['Penguatan budaya positif, partisipasi murid, dan kegiatan pembiasaan yang inklusif.','Pengembangan pembelajaran yang menghargai keberagaman dan suara murid.','Kolaborasi sekolah, keluarga, dan komunitas dalam penguatan karakter.'];return genericTips}
+function getBenahiOptions(x){
+ const all=[...(S.officialPriorityRecommendations||[]),...(S.officialRecommendations||[])];
+ const code=String(x.code||'').toUpperCase();
+ const options=all.filter(r=>{
+  const cause=String(r.causeLevel2||'').toUpperCase();
+  const parent=String(r.causeLevel1||'').toUpperCase();
+  const pri=String(r.priorityIndicator||'').toUpperCase();
+  return (code&&cause.startsWith(code))||(code&&parent.startsWith(code))||
+    (code&&pri.startsWith(code)&&code.split('.').length<=2);
+ });
+ if(options.length)return options.map(r=>({name:r.benahi,goal:r.inspiration,sourceSheet:r.sourceSheet,referenceUrl:r.referenceUrl,arkas:r.arkas,cause:r.causeLevel2,priorityIndicator:r.priorityIndicator,official:true}));
+ return suggestions(x).map(t=>({name:t,goal:'Susun rincian implementasi berdasarkan hasil refleksi dan kesepakatan tim sekolah.',official:false}));
+}
+function showBenahi(){
+ window.PBD_SELECTED_BENAHI_OPTION=null;
+ let x=S.indicators.find(z=>z.id==$('benahi-indicator').value);
+ if(!x){$('benahi-suggestions').innerHTML='<div class="empty">Tidak ada indikator.</div>';return}
+ let options=getBenahiOptions(x);
+ $('benahi-suggestions').innerHTML='<p><b>'+esc(x.code)+' • '+esc(x.indicator)+'</b> '+badge(x.priority)+'</p><ol>'+
+ options.map((o,i)=>`<li style="margin:10px 0"><b>${esc(o.name||'Kegiatan Benahi')}</b><br><small>${esc(o.goal||'')}</small>`+
+ (o.cause?'<br><small>Akar masalah: '+esc(o.cause)+'</small>':'')+
+ (o.arkas?'<br><small>Padanan ARKAS: '+esc(o.arkas)+'</small>':'')+
+ (o.referenceUrl?'<br><small>Referensi: <a href="'+esc(o.referenceUrl)+'" target="_blank" rel="noopener">Buka referensi</a></small>':'')+
+ ` <button class="btn small secondary" onclick="chooseTip(${i})">Pilih</button></li>`).join('')+
+ '</ol><div class="notice">'+(options.some(o=>o.official)?'Rekomendasi resmi ditampilkan dari sheet 2.1 dan/atau 2.2 pada file Rapor Pendidikan yang diimpor. Pilih kegiatan yang sesuai dengan hasil refleksi dan keputusan rapat sekolah.':'Tidak ditemukan pasangan rekomendasi resmi untuk indikator ini pada file. Opsi yang ditampilkan merupakan inspirasi generik dan harus diverifikasi oleh tim sekolah.')+'</div>';
+}
+
+function chooseTip(i){
+ let x=S.indicators.find(z=>z.id==$('benahi-indicator').value),o=getBenahiOptions(x)[i];if(!x||!o)return;
+ window.PBD_SELECTED_BENAHI_OPTION=o;
+ $('benahi-name').value=o.name||'';
+ $('benahi-goal').value=o.goal||('Terjadi perbaikan pada '+x.indicator+' yang dibuktikan melalui evaluasi sekolah.');
+ $('benahi-link').value=x.id;
+ if(o.official&&o.referenceUrl)$('benahi-time').dataset.reference=o.referenceUrl;
+}
+function addBenahiRkt(){let name=$('benahi-name').value.trim();if(!name)return alert('Pilih atau tulis kegiatan.');let opt=window.PBD_SELECTED_BENAHI_OPTION||{};S.rkt.push({name,indicatorId:$('benahi-link').value,goal:$('benahi-goal').value,time:$('benahi-time').value,owner:$('benahi-owner').value,target:'Diukur melalui evaluasi sekolah',source:opt.official?'Rekomendasi resmi '+(opt.sourceSheet||'Rapor Pendidikan'):'Inspirasi generik — perlu verifikasi',officialArkas:opt.arkas||'',officialReference:opt.referenceUrl||'',officialCause:opt.cause||'',status:'Belum dimulai',realization:0,evidence:'',followup:''});save();alert('Kegiatan masuk ke RKT. Padanan ARKAS dari file sumber ikut disimpan jika tersedia.')}
+function addRkt(){let name=$('rkt-name').value.trim();if(!name)return alert('Isi nama kegiatan.');S.rkt.push({name,indicatorId:$('rkt-indicator').value,goal:$('rkt-goal').value,time:$('rkt-time').value,owner:$('rkt-owner').value,target:$('rkt-target').value,source:$('rkt-source').value,status:'Belum dimulai',realization:0,evidence:'',followup:''});['rkt-name','rkt-goal','rkt-owner','rkt-target'].forEach(k=>$(k).value='');save()}
+function generateSuggestions(){
+ let n=0;
+ S.indicators.filter(x=>S.roots[x.id]?.validated==='Disepakati sebagai akar masalah').forEach(x=>{
+  if(!S.rkt.some(r=>r.indicatorId===x.id)){
+   let opts=getBenahiOptions(x),official=opts.find(o=>o.official),chosen=official||opts[0]||{};
+   S.rkt.push({
+    name:chosen.name||suggestions(x)[0],indicatorId:x.id,
+    goal:chosen.goal||('Perbaikan '+x.indicator+' berdasarkan akar masalah yang disepakati tim.'),
+    time:'Sepanjang tahun',owner:'Tim sekolah',target:'Diukur melalui evaluasi berkala',
+    source:chosen.official?'Rekomendasi resmi '+(chosen.sourceSheet||'Rapor Pendidikan'):'Inspirasi generik — perlu verifikasi',
+    officialArkas:chosen.arkas||'',officialReference:chosen.referenceUrl||'',officialCause:chosen.cause||'',
+    status:'Belum dimulai',realization:0,evidence:'',followup:''
+   });n++;
+  }
+ });
+ save();alert(n+' draf RKT dibuat dari akar masalah yang telah disepakati. Rekomendasi dan padanan ARKAS resmi ikut dibawa jika tersedia.');
+}
+function renderRkt(){$('rkt-table').innerHTML=S.rkt.length?table(['Kegiatan / indikator','Tujuan & target','Waktu / PIC','Padanan ARKAS dari Rapor','Status','Aksi'],S.rkt.map((x,i)=>[esc(x.name)+'<br><small>'+esc((S.indicators.find(z=>z.id===x.indicatorId)||{}).indicator||'')+'</small>',esc(x.goal)+'<br><small>'+esc(x.target)+'</small>',esc(x.time)+'<br>'+esc(x.owner),esc(x.officialArkas||'Belum ada padanan resmi yang terhubung'),`<select onchange="S.rkt[${i}].status=this.value;save()"><option ${x.status==='Belum dimulai'?'selected':''}>Belum dimulai</option><option ${x.status==='Berjalan'?'selected':''}>Berjalan</option><option ${x.status==='Selesai'?'selected':''}>Selesai</option><option ${x.status==='Tertunda'?'selected':''}>Tertunda</option></select>`,`<button class="btn danger small" onclick="S.rkt.splice(${i},1);S.budgets=S.budgets.filter(b=>b.rkt!==${i}).map(b=>({...b,rkt:b.rkt>${i}?b.rkt-1:b.rkt}));save()">Hapus</button>`])):'<div class="empty">Belum ada program RKT.</div>'}
+function arkasActivities(raw){
+ const text=String(raw||'').trim();if(!text)return [];
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const items=lines.filter(x=>/^[-•]\s*/.test(x)).map(x=>x.replace(/^[-•]\s*/,'').trim());
+ return items.length?items:[text];
+}
+function syncRkasMapping(){
+ const idx=+$('budget-rkt').value,item=S.rkt[idx],box=$('rkas-mapping'),select=$('budget-arkas-choice');
+ if(!item){box.textContent='Belum ada kegiatan RKT.';select.innerHTML='<option value="">Belum ada kegiatan RKT</option>';return}
+ const raw=item.officialArkas||'',activities=arkasActivities(raw);
+ if(!raw){box.innerHTML='<b>Padanan ARKAS resmi belum tersedia.</b><br>Gunakan referensi ARKAS resmi untuk mencari kegiatan yang sesuai; jangan mengarang kode rekening.';select.innerHTML='<option value="">Tidak ada padanan di file sumber</option>';return}
+ box.innerHTML='<b>Padanan kegiatan dari file Rapor Pendidikan</b><br>'+esc(raw).replace(/\r?\n/g,'<br>')+
+ (item.officialReference?'<br><a href="'+esc(item.officialReference)+'" target="_blank" rel="noopener">Buka referensi rekomendasi</a>':'')+
+ '<br><small>Ini padanan kegiatan/rekomendasi, bukan kode rekening, persetujuan belanja, atau validasi juknis.</small>';
+ select.innerHTML='<option value="">Pilih salah satu kegiatan</option>'+activities.map((a,i)=>'<option value="'+i+'">'+esc(a)+'</option>').join('');
+}
+function applyArkasChoice(){
+ const item=S.rkt[+$('budget-rkt').value],list=arkasActivities(item?.officialArkas||''),v=$('budget-arkas-choice').value;
+ if(v===''||!list[+v])return alert('Pilih padanan kegiatan terlebih dahulu.');
+ $('budget-desc').value=list[+v];
+ $('budget-note').value='Padanan rekomendasi dari Rapor Pendidikan. Verifikasi kesesuaian komponen belanja, kode rekening, sumber dana, pagu, standar harga dan juknis sebelum dimasukkan ke ARKAS.';
+}
+function addBudget(){let i=+$('budget-rkt').value;if(!S.rkt.length)return alert('Buat RKT terlebih dahulu.');let vol=+$('budget-vol').value,price=+$('budget-price').value;if(vol<=0||price<0)return alert('Periksa volume dan harga.');let desc=$('budget-desc').value.trim(),rktItem=S.rkt[i]||{};S.budgets.push({rkt:i,desc,vol,unit:$('budget-unit').value,price,source:$('budget-source').value,code:$('budget-code').value,note:$('budget-note').value,officialActivity:arkasActivities(rktItem.officialArkas||'').includes(desc)?desc:'',officialArkasRaw:rktItem.officialArkas||'',total:vol*price});save();$('budget-desc').value=''}
+function renderBudget(){$('budget-table').innerHTML=S.budgets.length?table(['Kegiatan RKT','Uraian belanja','Padanan ARKAS','Volume','Harga satuan','Jumlah','Sumber / kode','Aksi'],S.budgets.map((x,i)=>[esc(S.rkt[x.rkt]?.name||''),esc(x.desc),esc(x.officialActivity||'Tidak dipilih / tidak tersedia'),x.vol+' '+esc(x.unit),rupiah(x.price),rupiah(x.total),esc(x.source)+'<br>'+esc(x.code),`<button class="btn danger small" onclick="S.budgets.splice(${i},1);save()">Hapus</button>`]))+'<p><b>Total rancangan: '+rupiah(S.budgets.reduce((a,b)=>a+b.total,0))+'</b></p>':'<div class="empty">Belum ada komponen anggaran.</div>'}
+function renderMonitor(){$('monitor-table').innerHTML=S.rkt.length?table(['Kegiatan','Status','Realisasi (%)','Bukti / tautan','Tindak lanjut','Anggaran'],S.rkt.map((x,i)=>[esc(x.name),`<select onchange="S.rkt[${i}].status=this.value;save()"><option ${x.status==='Belum dimulai'?'selected':''}>Belum dimulai</option><option ${x.status==='Berjalan'?'selected':''}>Berjalan</option><option ${x.status==='Selesai'?'selected':''}>Selesai</option><option ${x.status==='Tertunda'?'selected':''}>Tertunda</option></select>`,`<input type="number" min="0" max="100" value="${x.realization||0}" onchange="S.rkt[${i}].realization=Math.min(100,Math.max(0,+this.value));save()">`,`<input value="${esc(x.evidence||'')}" placeholder="Bukti" onchange="S.rkt[${i}].evidence=this.value;save()">`,`<input value="${esc(x.followup||'')}" placeholder="Tindak lanjut" onchange="S.rkt[${i}].followup=this.value;save()">`,rupiah(S.budgets.filter(b=>b.rkt===i).reduce((a,b)=>a+b.total,0))])):'<div class="empty">Belum ada kegiatan.</div>'}
+function fillKsp(){['context','vision','org','strategy','program','eval','agreement','alignment'].forEach(k=>{if($('ksp-'+k))$('ksp-'+k).value=S.ksp[k]||''})}
+function saveKsp(){['context','vision','org','strategy','program','eval','agreement','alignment'].forEach(k=>S.ksp[k]=$('ksp-'+k).value);save();alert('Draf KSP disimpan.')}
+function autofillKsp(){
+ let chosen=(S.selectedPriorities||[]).length?S.indicators.filter(x=>S.selectedPriorities.includes(x.id)):S.indicators.filter(x=>x.priority==='high'||x.priority==='medium');
+ let validated=chosen.filter(x=>S.roots[x.id]?.validated==='Disepakati sebagai akar masalah');
+ $('ksp-context').value='Sumber data: Rapor Pendidikan '+(S.raporMetadata?.year||S.profile.year)+'. Sumber workbook: '+(S.raporMetadata?.title||'belum diimpor')+'. Satuan pendidikan: '+S.profile.school+' ('+S.profile.level+'), NPSN '+S.profile.npsn+'. Indikator yang dipilih untuk ditelaah: '+chosen.map(x=>x.code+' '+x.indicator+' — capaian '+x.label+', skor '+x.score).join('; ')+'. Lengkapi dengan data karakteristik peserta didik, pendidik, sarana-prasarana, lingkungan, dan kondisi sosial sekolah.';
+ $('ksp-program').value=S.rkt.map(x=>'- '+x.name+': '+x.goal+' [waktu '+x.time+', PIC '+x.owner+']').join('\n');
+ $('ksp-alignment').value='Prioritas PBD yang dipilih: '+chosen.map(x=>x.indicator).join('; ')+'. Akar masalah yang telah disepakati: '+validated.map(x=>x.indicator+' — '+S.roots[x.id].cause).join('; ')+'. Tinjau kesesuaian dengan visi, misi, tujuan sekolah dan kebutuhan murid sebelum disahkan.';
+ saveKsp();
+}
+function csv(rows){return rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')}
+function dl(name,content,type='text/csv;charset=utf-8'){let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportCsv(kind){let rows;if(kind==='indikator')rows=[['Kode','Indikator','Domain','Capaian','Kategori','Tahun','Prioritas','Kondisi','Akar masalah','Bukti','Kesepakatan'],...S.indicators.map(x=>{let r=S.roots[x.id]||{};return[x.code,x.indicator,x.domain,x.score,x.label,x.year,x.priority,r.condition,r.cause,r.evidence,r.agreement]})];else if(kind==='rkt')rows=[['Sekolah',S.profile.school],['Jenjang',S.profile.level],['Tahun',S.profile.year],[],['Kegiatan','Indikator','Tujuan','Target','Waktu','PIC','Status','Realisasi','Bukti','Tindak lanjut'],...S.rkt.map(x=>[x.name,(S.indicators.find(z=>z.id===x.indicatorId)||{}).indicator,x.goal,x.target,x.time,x.owner,x.status,x.realization,x.evidence,x.followup])];else if(kind==='rkas')rows=[['Sekolah',S.profile.school],['Tahun',S.profile.year],[],['Kegiatan','Uraian','Volume','Satuan','Harga satuan','Jumlah','Sumber dana','Kode rekening','Catatan'],...S.budgets.map(x=>[S.rkt[x.rkt]?.name,x.desc,x.vol,x.unit,x.price,x.total,x.source,x.code,x.note])];else rows=[['Bagian KSP','Isi'],...Object.entries(S.ksp)];dl('PBD_'+kind.toUpperCase()+'_'+S.profile.year+'.csv',csv(rows))}
+function printPack(){let report=`PBD SMART SCHOOL 3.0\n${S.profile.school}\nJenjang: ${S.profile.level} | NPSN: ${S.profile.npsn} | Tahun: ${S.profile.year}\n\nIDENTIFIKASI INDIKATOR\n${S.indicators.map(x=>`${x.indicator} | ${x.score} | ${x.label}`).join('\n')}\n\nREFLEKSI AKAR MASALAH\n${S.indicators.map(x=>{let r=S.roots[x.id]||{};return`${x.indicator}\nKondisi: ${r.condition||'-'}\nAkar masalah: ${r.cause||'-'}\nBukti: ${r.evidence||'-'}\nKesepakatan: ${r.agreement||'-'}\nValidasi: ${r.validated||'-'}`}).join('\n\n')}\n\nRENCANA KERJA TAHUNAN\n${S.rkt.map((x,i)=>`${i+1}. ${x.name}\nIndikator: ${(S.indicators.find(z=>z.id===x.indicatorId)||{}).indicator||'-'}\nTujuan: ${x.goal}\nTarget: ${x.target}\nWaktu: ${x.time} | PIC: ${x.owner} | Status: ${x.status}`).join('\n\n')}\n\nRANCANGAN RKAS\n${S.budgets.map(x=>`${S.rkt[x.rkt]?.name||'-'} | ${x.desc} | ${x.vol} ${x.unit} x ${x.price} = ${x.total} | ${x.source}`).join('\n')}\nTOTAL: ${S.budgets.reduce((a,b)=>a+b.total,0)}\n\nKSP\n${Object.entries(S.ksp).map(([k,v])=>k.toUpperCase()+':\n'+v).join('\n\n')}\n\nCatatan: Dokumen ini merupakan draf kerja yang perlu diverifikasi dan disahkan oleh satuan pendidikan.`;let w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak PDF.');return}w.document.write('<html><head><title>Paket PBD</title><style>body{font:12px Arial;white-space:pre-wrap;line-height:1.5;margin:28px}h1{font-size:18px}</style></head><body>'+esc(report).replace(/\n/g,'<br>')+'</body></html>');w.document.close();w.focus();w.print()}
+
+async function desktopBackup(){
+  if(!window.pbdDesktop?.backup){alert('Fitur ini tersedia pada aplikasi desktop.');return}
+  try{const r=await window.pbdDesktop.backup();if(!r.canceled)alert('Backup berhasil disimpan: '+r.filePath)}catch(e){alert('Backup gagal: '+e.message)}
+}
+async function desktopRestore(){
+  if(!window.pbdDesktop?.restore){alert('Fitur ini tersedia pada aplikasi desktop.');return}
+  if(!confirm('Restore akan mengganti data aplikasi saat ini. Lanjutkan hanya jika sudah membuat backup.'))return;
+  try{const r=await window.pbdDesktop.restore();if(!r.canceled){const state=await window.pbdDesktop.loadState();if(state)Object.assign(S,state);save();fillProfile();fillKsp();alert('Restore berhasil.')}}catch(e){alert('Restore gagal: '+e.message)}
+}
+
+function exportJson(){dl('PBD_SMART_SCHOOL_v3_backup.json',JSON.stringify(S,null,2),'application/json')}
+function restoreJson(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{try{let x=JSON.parse(t);if(!x.profile||!Array.isArray(x.indicators))throw Error();Object.assign(S,x);save();fillProfile();fillKsp();alert('Backup dipulihkan.')}catch(err){alert('File JSON tidak valid.')}})}
+function downloadTemplate(){dl('template_rapor_pendidikan.csv',csv([['kode indikator','indikator','domain','capaian','kategori','tahun','target','rekomendasi benahi'],['A.1','Kemampuan literasi','Hasil belajar','65','Sedang',S.profile.year,'75','']]))}
+
+function saveApproval(){
+ S.approvals={
+  principal:$('approval-principal').value.trim(),principalNip:$('approval-principal-nip').value.trim(),
+  team:$('approval-team').value.trim(),teamNip:$('approval-team-nip').value.trim(),
+  place:$('approval-place').value.trim(),date:$('approval-date').value
+ };
+ save();alert('Data pengesahan disimpan. Tanda tangan tetap dilakukan secara manual pada dokumen cetak.');
+}
+function fillApproval(){
+ let a=S.approvals||{};
+ [['principal','approval-principal'],['principalNip','approval-principal-nip'],['team','approval-team'],['teamNip','approval-team-nip'],['place','approval-place'],['date','approval-date']].forEach(([k,id])=>{if($(id))$(id).value=a[k]||''});
+}
+function approvalHtml(){
+ let a=S.approvals||{},place=esc(a.place||S.profile.region||'................................'),date=a.date?new Date(a.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'................................';
+ return `<div class="approval"><p>${place}, ${date}</p><table class="sign"><tr><td><b>Ketua Tim PBD / Tim Pengembang Sekolah</b><br><br><br><br><u>${esc(a.team||'................................')}</u><br>${esc(a.teamNip||'')}</td><td><b>Kepala Sekolah</b><br><br><br><br><u>${esc(a.principal||S.profile.principal||'................................')}</u><br>${esc(a.principalNip||'')}</td></tr></table></div>`;
+}
+function wordShell(title,body){
+ return `<html><head><meta charset="utf-8"><style>
+ @page{size:A4;margin:2.2cm 2cm 2cm 2.5cm}
+ body{font-family:Arial,Calibri,sans-serif;font-size:10.5pt;line-height:1.45;color:#17212b}
+ h1{text-align:center;font-size:16pt;margin-bottom:4px}h2{font-size:13pt;color:#173e5b;border-bottom:1px solid #9aaab8;padding-bottom:4px;margin-top:20px}
+ h3{font-size:11pt;margin-bottom:5px}p{margin:6px 0}table{border-collapse:collapse;width:100%;margin:8px 0 14px;page-break-inside:auto}
+ th,td{border:1px solid #7c8994;padding:5px;vertical-align:top}th{background:#e8f0f7;text-align:center}
+ tr{page-break-inside:avoid}.meta{margin:16px 0 22px}.note{font-size:9pt;color:#555}.approval{page-break-inside:avoid;margin-top:36px}
+ .sign td{width:50%;height:150px;text-align:center;border:0;padding:8px}.signature-space{height:70px}
+ </style></head><body><h1>${title}</h1>${body}</body></html>`;
+}
+function schoolMetaHtml(){
+ return `<div class="meta"><b>${esc(S.profile.school||'Nama Satuan Pendidikan')}</b><br>Jenjang: ${esc(S.profile.level)} | NPSN: ${esc(S.profile.npsn)}<br>Tahun perencanaan: ${esc(S.profile.year)}<br>${esc(S.profile.region||'')}</div>`;
+}
+function generateRktWord(){
+ if(!S.rkt.length)return alert('Belum ada kegiatan RKT.');
+ let rows=S.rkt.map((x,i)=>{
+  let ind=S.indicators.find(z=>z.id===x.indicatorId)||{},rootCause=S.roots[x.indicatorId]||{};
+  return `<tr><td>${i+1}</td><td>${esc(ind.code||'')}<br>${esc(ind.indicator||'Belum terhubung')}</td><td>${esc(rootCause.cause||'Belum dicatat')}</td><td>${esc(x.name)}</td><td>${esc(x.goal)}</td><td>${esc(x.target)}</td><td>${esc(x.time)}</td><td>${esc(x.owner)}</td></tr>`;
+ }).join('');
+ let body=schoolMetaHtml()+'<h2>RENCANA KERJA TAHUNAN (RKT)</h2><p>Dokumen draf yang disusun berdasarkan hasil analisis dan refleksi Perencanaan Berbasis Data.</p>'+
+ `<table><tr><th>No.</th><th>Indikator PBD</th><th>Akar masalah</th><th>Program / kegiatan</th><th>Tujuan / hasil</th><th>Target</th><th>Waktu</th><th>Penanggung jawab</th></tr>${rows}</table>`+
+ `<p class="note">Catatan: kegiatan dan target harus ditelaah bersama, disesuaikan dengan kondisi sekolah, kemampuan sumber daya, serta dokumen perencanaan daerah dan ketentuan yang berlaku.</p>`+approvalHtml();
+ dl('RKT_'+(S.profile.school||'Sekolah').replace(/[^a-z0-9]/gi,'_')+'_'+S.profile.year+'.doc',wordShell('RENCANA KERJA TAHUNAN',body),'application/msword');
+}
+function generateKspWord(){
+ let labels=[['Analisis karakteristik satuan pendidikan','context'],['Visi, misi, dan tujuan satuan pendidikan','vision'],['Pengorganisasian pembelajaran','org'],['Perencanaan pembelajaran dan asesmen','strategy'],['Program peningkatan mutu berbasis PBD/RKT','program'],['Evaluasi, pendampingan, dan pengembangan profesional','eval'],['Kesepakatan warga sekolah','agreement'],['Keterkaitan prioritas PBD dengan tujuan sekolah','alignment']];
+ let body=schoolMetaHtml()+'<h2>KERANGKA KURIKULUM SATUAN PENDIDIKAN (KSP)</h2><p class="note">Draf kerja. Lengkapi dan sesuaikan dengan regulasi kurikulum yang berlaku, karakteristik satuan pendidikan, dan keputusan warga sekolah.</p>'+
+ labels.map(([label,key],i)=>`<h2>${i+1}. ${label}</h2><p>${esc(S.ksp[key]||'Belum diisi').replace(/\n/g,'<br>')}</p>`).join('')+
+ '<h2>Dasar Perencanaan Berbasis Data</h2><table><tr><th>Kode</th><th>Indikator</th><th>Capaian</th><th>Akar masalah tervalidasi</th><th>Program RKT</th></tr>'+
+ (S.selectedPriorities||[]).map(id=>{let x=S.indicators.find(z=>z.id===id);if(!x)return '';let r=S.roots[id]||{};return `<tr><td>${esc(x.code||'')}</td><td>${esc(x.indicator)}</td><td>${esc(x.label)} / ${esc(x.score)}</td><td>${esc(r.cause||'Belum divalidasi')}</td><td>${S.rkt.filter(a=>a.indicatorId===id).map(a=>esc(a.name)).join('<br>')||'-'}</td></tr>`}).join('')+
+ '</table>'+approvalHtml();
+ dl('KSP_'+(S.profile.school||'Sekolah').replace(/[^a-z0-9]/gi,'_')+'_'+S.profile.year+'.doc',wordShell('KERANGKA KURIKULUM SATUAN PENDIDIKAN',body),'application/msword');
+}
+function generateRkasExcel(){
+ if(!window.XLSX)return alert('Modul Excel tidak tersedia.');
+ let wb=XLSX.utils.book_new();
+ let detail=[['RANCANGAN RKAS — PBD SMART SCHOOL'],['Sekolah',S.profile.school],['Jenjang',S.profile.level],['NPSN',S.profile.npsn],['Tahun',S.profile.year],[],['No','Kegiatan RKT','Indikator PBD','Uraian belanja','Padanan kegiatan ARKAS','Volume','Satuan','Harga satuan (Rp)','Jumlah (Rp)','Sumber dana','Kode rekening','Catatan verifikasi']];
+ S.budgets.forEach((b,i)=>{
+  let r=S.rkt[b.rkt]||{},ind=S.indicators.find(z=>z.id===r.indicatorId)||{};
+  detail.push([i+1,r.name||'Kegiatan RKT tidak ditemukan',ind.code?ind.code+' - '+ind.indicator:ind.indicator||'',b.desc,b.officialActivity||'',b.vol,b.unit,b.price,b.total,b.source,b.code,b.note]);
+ });
+ detail.push([],['','','','','','','','TOTAL',S.budgets.reduce((a,b)=>a+(Number(b.total)||0),0)]);
+ let ws=XLSX.utils.aoa_to_sheet(detail);ws['!cols']=[{wch:6},{wch:34},{wch:32},{wch:36},{wch:36},{wch:10},{wch:12},{wch:18},{wch:18},{wch:18},{wch:18},{wch:48}];XLSX.utils.book_append_sheet(wb,ws,'Rancangan RKAS');
+ let summary=[['RINGKASAN ANGGARAN'],['Kegiatan RKT','Jumlah (Rp)'],...S.rkt.map((r,i)=>[r.name,S.budgets.filter(b=>b.rkt===i).reduce((a,b)=>a+(Number(b.total)||0),0)]),[],['TOTAL KESELURUHAN',S.budgets.reduce((a,b)=>a+(Number(b.total)||0),0)]];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Ringkasan');
+ let validation=[['PETUNJUK DAN VALIDASI'],['Pemeriksaan','Catatan'],['Padanan ARKAS','Padanan kegiatan bukan kode rekening. Verifikasi kode rekening dan kesesuaian komponen pada aplikasi ARKAS resmi.'],['Harga','Verifikasi standar harga dan kewajaran harga satuan.'],['Sumber dana','Pastikan sesuai juknis dan pagu yang tersedia.'],['Persetujuan','Draf ini belum merupakan persetujuan/pengesahan anggaran.'],['Penyusun',S.approvals?.team||''],['Kepala Sekolah',S.approvals?.principal||'']];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(validation),'Petunjuk');
+ XLSX.writeFile(wb,'RKAS_'+(S.profile.school||'Sekolah').replace(/[^a-z0-9]/gi,'_')+'_'+S.profile.year+'.xlsx');
+}
+function buildValidationFindings(){
+ const findings=[];
+ const add=(level,title,detail)=>findings.push({level,title,detail});
+ if(!(S.profile.school&&S.profile.npsn&&S.profile.level&&S.profile.year))add('error','Profil sekolah belum lengkap','Lengkapi nama sekolah, NPSN, jenjang, dan tahun perencanaan.');
+ if(!S.indicators.length)add('error','Data Rapor Pendidikan belum diimpor','Impor workbook Rapor Pendidikan yang sesuai.');
+ if(!S.rkt.length)add('warning','RKT belum memiliki kegiatan','Tambahkan kegiatan berdasarkan hasil analisis dan kesepakatan sekolah.');
+ S.rkt.forEach((r,i)=>{
+  const ind=S.indicators.find(x=>x.id===r.indicatorId);
+  const rootCause=S.roots[r.indicatorId]||{};
+  if(!ind)add('error',`RKT #${i+1} tidak terhubung ke indikator`,`Kegiatan "${r.name}" memiliki indikator yang tidak ditemukan.`);
+  else if(!rootCause.cause||!rootCause.evidence)add('warning',`RKT #${i+1} belum memiliki dasar analisis`,`Kegiatan "${r.name}" belum memiliki akar masalah dan/atau bukti pendukung pada indikator "${ind.indicator}".`);
+  if(ind&&rootCause.validated!=='Disepakati sebagai akar masalah')add('warning',`RKT #${i+1} belum didukung akar masalah tervalidasi`,`Pastikan hasil refleksi untuk "${ind.indicator}" telah dibahas dan disepakati tim.`);
+  if(!String(r.goal||'').trim()||!String(r.target||'').trim())add('warning',`RKT #${i+1} belum memiliki tujuan/target`,`Lengkapi tujuan dan target terukur untuk "${r.name}".`);
+  if(!String(r.owner||'').trim())add('warning',`RKT #${i+1} belum memiliki penanggung jawab`,`Tentukan PIC untuk "${r.name}".`);
+ });
+ S.budgets.forEach((b,i)=>{
+  const linked=S.rkt[b.rkt];
+  if(!linked)add('error',`Anggaran #${i+1} tidak terhubung ke RKT`,`Uraian "${b.desc}" menunjuk kegiatan RKT yang tidak ditemukan.`);
+  if(!String(b.desc||'').trim())add('error',`Anggaran #${i+1} tanpa uraian belanja`,'Isi uraian belanja.');
+  if(!(Number(b.vol)>0)||!(Number(b.price)>=0)||!Number.isFinite(Number(b.total)))add('error',`Anggaran #${i+1} memiliki nilai tidak valid`,'Periksa volume, harga satuan, dan jumlah.');
+  if(!String(b.source||'').trim())add('warning',`Anggaran #${i+1} belum memiliki sumber dana`,'Isi sumber dana dan pastikan sesuai juknis serta pagu.');
+  if(!String(b.code||'').trim())add('warning',`Anggaran #${i+1} belum memiliki kode rekening`,'Verifikasi dan isi kode rekening sesuai ARKAS resmi.');
+ });
+ if(S.rkt.length&&!S.budgets.length)add('warning','Belum ada rancangan anggaran','Jika kegiatan memerlukan biaya, susun rincian RKAS. Jika tidak, catat alasan pendanaannya.');
+ const kspKeys=['context','vision','org','strategy','program','eval','agreement','alignment'];
+ const missingKsp=kspKeys.filter(k=>!String(S.ksp[k]||'').trim());
+ if(missingKsp.length)add('warning','KSP belum lengkap',`Bagian yang belum diisi: ${missingKsp.join(', ')}.`);
+ if(S.rkt.length&&!String(S.ksp.agreement||'').trim())add('warning','Kesepakatan warga sekolah belum dicatat','Lengkapi hasil rapat/kesepakatan sebelum KSP disahkan.');
+ if(!S.approvals?.principal||!S.approvals?.team||!S.approvals?.date)add('warning','Data pengesahan belum lengkap','Lengkapi Kepala Sekolah, Ketua Tim, dan tanggal. Tanda tangan tetap dilakukan manual.');
+ if(!findings.length)add('ok','Pemeriksaan dasar terpenuhi','Tidak ditemukan masalah otomatis. Tetap lakukan telaah substansi dan pemeriksaan regulasi.');
+ return findings;
+}
+function runValidation(){
+ const findings=buildValidationFindings(),errors=findings.filter(x=>x.level==='error').length,warnings=findings.filter(x=>x.level==='warning').length,ok=findings.filter(x=>x.level==='ok').length;
+ $('validation-summary').innerHTML=`<b>${errors} kesalahan, ${warnings} peringatan.</b> `+
+ (errors?'Dokumen belum layak ditandai lengkap. Perbaiki kesalahan terlebih dahulu.':warnings?'Tidak ada kesalahan struktural, tetapi masih ada peringatan yang perlu ditinjau sebelum pengesahan.':'Pemeriksaan otomatis dasar terpenuhi; tetap lakukan telaah dan pengesahan sesuai kewenangan.');
+ $('validation-list').innerHTML=findings.map(f=>`<div class="checkrow"><input type="checkbox" disabled ${f.level==='ok'?'checked':''}><div><b>${f.level==='error'?'<span class="tag high">Kesalahan</span>':f.level==='warning'?'<span class="tag">Peringatan</span>':'<span class="tag low">Lulus</span>'} ${esc(f.title)}</b><small>${esc(f.detail)}</small></div></div>`).join('');
+ $('trace-table').innerHTML=S.indicators.length?table(['Indikator','Capaian','Akar masalah / bukti','Validasi','Benahi / RKT','Komponen RKAS'],S.indicators.map(x=>{
+  let r=S.roots[x.id]||{},acts=S.rkt.filter(a=>a.indicatorId===x.id),ids=S.rkt.map((a,i)=>a.indicatorId===x.id?i:-1).filter(i=>i>=0),cost=S.budgets.filter(b=>ids.includes(b.rkt)).reduce((a,b)=>a+(Number(b.total)||0),0);
+  return[esc(x.code||'')+'<br>'+esc(x.indicator),esc(x.label)+' / '+esc(x.score),esc(r.cause||'Belum diisi')+'<br><small>'+esc(r.evidence||'Bukti belum diisi')+'</small>',esc(r.validated||'Belum divalidasi'),acts.map(a=>esc(a.name)).join('<br>')||'-',rupiah(cost)];
+ })):'<div class="empty">Impor indikator untuk melihat jejak keterhubungan.</div>';
+}
+function exportValidation(){
+ const findings=buildValidationFindings();
+ dl('PBD_validasi_'+S.profile.year+'.csv',csv([['Tingkat','Pemeriksaan','Keterangan'],...findings.map(x=>[x.level,x.title,x.detail])]));
+}
+function saveSnapshot(){
+ let y=+$('snapshot-year').value||+S.profile.year;
+ if(!S.indicators.length)return alert('Impor data Rapor Pendidikan terlebih dahulu.');
+ if(S.snapshots.some(x=>x.year===y)){
+  if(!confirm('Snapshot tahun '+y+' sudah ada. Ganti dengan data saat ini?'))return;
+  S.snapshots=S.snapshots.filter(x=>x.year!==y);
+ }
+ S.snapshots.push({
+  year:y,note:$('snapshot-note').value,school:S.profile.school,npsn:S.profile.npsn,level:S.profile.level,
+  sourceTitle:S.raporMetadata?.title||'',indicators:S.indicators.map(x=>({
+   code:x.code,indicator:x.indicator,definition:x.definition,score:x.score,label:x.label,
+   change:x.change,score2025:x.score2025,rankDistrict:x.rankDistrict,rankNational:x.rankNational,
+   dataSource:x.dataSource,year:x.year
+  }))
+ });
+ S.snapshots.sort((a,b)=>a.year-b.year);save();renderSnapshots();alert('Snapshot '+y+' disimpan.');
+}
+function numericComparable(v){
+ let raw=String(v??'').trim().replace(/,/g,'.');
+ if(!raw||/^(—|-|n\/a|tidak tersedia)$/i.test(raw))return null;
+ let m=raw.match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;
+}
+function renderSnapshots(){
+ let snaps=S.snapshots||[];
+ $('snapshot-list').innerHTML=snaps.length?'<b>Snapshot tersimpan:</b> '+snaps.map(x=>'<span class="tag">'+x.year+'</span> ').join(''):'<div class="empty">Belum ada snapshot.</div>';
+ if(snaps.length<2){$('compare-table').innerHTML='<div class="empty">Simpan minimal dua snapshot tahun untuk membandingkan.</div>';return}
+ let years=snaps.map(x=>x.year);
+ let keys=[...new Set(snaps.flatMap(z=>z.indicators.map(i=>i.code||i.indicator)))];
+ let rows=keys.map(k=>{
+  let vals=snaps.map(z=>z.indicators.find(i=>(i.code||i.indicator)===k));
+  let cells=vals.map(z=>z?`${esc(z.score||'—')} (${esc(z.label||'tanpa label')})`:'—');
+  let present=vals.filter(Boolean),first=present[0],last=present[present.length-1];
+  let delta='—';
+  if(first&&last&&first!==last){
+   let a=numericComparable(first.score),b=numericComparable(last.score);
+   if(a!==null&&b!==null)delta=(b-a>0?'+':'')+(b-a).toFixed(2);
+  }
+  return [esc(k),...cells,delta];
+ });
+ $('compare-table').innerHTML=table(['Kode / indikator',...years,'Perubahan numerik awal–akhir'],rows)+
+ '<div class="notice">Perubahan numerik hanya dihitung bila nilai awal dan akhir dapat dibaca sebagai angka. Kenaikan skor tidak otomatis berarti perbaikan: periksa definisi indikator, arah capaian, skala, dan metode pengukuran antar tahun. Label/kategori tetap ditampilkan sebagai konteks. Tahun tanpa data ditampilkan sebagai —, bukan nol.</div>';
+}
+function exportWord(){let htmlDoc='<html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial;font-size:11pt}h1,h2{color:#173e5b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:6px;text-align:left}th{background:#e8f0f7}</style></head><body>'+buildWordContent()+'</body></html>';dl('Paket_PBD_'+(S.profile.school||'Sekolah').replace(/[^a-z0-9]/gi,'_')+'_'+S.profile.year+'.doc',htmlDoc,'application/msword');}
+function buildWordContent(){
+ let out='<h1>PAKET PERENCANAAN BERBASIS DATA</h1>'+schoolMetaHtml();
+ out+='<h2>A. Identifikasi dan Refleksi PBD</h2><table><tr><th>Indikator</th><th>Capaian</th><th>Kategori</th><th>Akar masalah</th><th>Bukti</th><th>Kesepakatan</th></tr>'+S.indicators.map(x=>{let r=S.roots[x.id]||{};return'<tr><td>'+esc(x.code||'')+'<br>'+esc(x.indicator)+'</td><td>'+esc(x.score)+'</td><td>'+esc(x.label)+'</td><td>'+esc(r.cause||'')+'</td><td>'+esc(r.evidence||'')+'</td><td>'+esc(r.agreement||'')+'</td></tr>'}).join('')+'</table>';
+ out+='<h2>B. Rencana Kerja Tahunan</h2><table><tr><th>Kegiatan</th><th>Indikator</th><th>Akar masalah</th><th>Tujuan</th><th>Target</th><th>Waktu</th><th>PIC</th></tr>'+S.rkt.map(x=>{let ind=S.indicators.find(z=>z.id===x.indicatorId)||{},r=S.roots[x.indicatorId]||{};return'<tr><td>'+esc(x.name)+'</td><td>'+esc(ind.code||'')+' '+esc(ind.indicator||'')+'</td><td>'+esc(r.cause||'')+'</td><td>'+esc(x.goal)+'</td><td>'+esc(x.target)+'</td><td>'+esc(x.time)+'</td><td>'+esc(x.owner)+'</td></tr>'}).join('')+'</table>';
+ out+='<h2>C. Rancangan RKAS</h2><table><tr><th>Kegiatan RKT</th><th>Uraian</th><th>Padanan ARKAS</th><th>Volume</th><th>Harga</th><th>Jumlah</th><th>Sumber dana</th><th>Kode</th></tr>'+S.budgets.map(x=>'<tr><td>'+esc(S.rkt[x.rkt]?.name||'')+'</td><td>'+esc(x.desc)+'</td><td>'+esc(x.officialActivity||'Tidak dipilih / tidak tersedia')+'</td><td>'+x.vol+' '+esc(x.unit)+'</td><td>'+rupiah(x.price)+'</td><td>'+rupiah(x.total)+'</td><td>'+esc(x.source)+'</td><td>'+esc(x.code)+'</td></tr>').join('')+'</table><p><b>Total rancangan: '+rupiah(S.budgets.reduce((a,b)=>a+b.total,0))+'</b></p>';
+ out+='<h2>D. Kerangka Kurikulum Satuan Pendidikan</h2>'+[['Analisis karakteristik satuan pendidikan','context'],['Visi, misi, dan tujuan','vision'],['Pengorganisasian pembelajaran','org'],['Perencanaan pembelajaran dan asesmen','strategy'],['Program peningkatan mutu berbasis PBD/RKT','program'],['Evaluasi, pendampingan, dan pengembangan profesional','eval'],['Kesepakatan warga sekolah','agreement'],['Keterkaitan prioritas PBD dengan tujuan sekolah','alignment']].map(([k,v])=>'<h3>'+k+'</h3><p>'+esc(S.ksp[v]||'Belum diisi').replace(/\n/g,'<br>')+'</p>').join('');
+ out+='<h2>E. Monitoring dan Evaluasi</h2><table><tr><th>Kegiatan</th><th>Status</th><th>Realisasi</th><th>Bukti</th><th>Tindak lanjut</th></tr>'+S.rkt.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.realization)+'%</td><td>'+esc(x.evidence)+'</td><td>'+esc(x.followup)+'</td></tr>').join('')+'</table>';
+ out+='<p><i>Dokumen ini merupakan draf kerja. Verifikasi regulasi, data, pagu, standar biaya, dan pengesahan tetap dilakukan oleh satuan pendidikan sesuai ketentuan.</i></p>'+approvalHtml();
+ return out;
+}
+
+
+function togglePreloginNetwork(){$('auth-network-setup').classList.toggle('hidden')}
+async function connectHostBeforeLogin(){
+ try{
+  const r=await window.pbdDesktop.configureNetwork({mode:'client',host:$('pre-host').value.trim(),port:+$('pre-port').value||47831,token:$('pre-token').value.trim()});
+  $('auth-network-setup').classList.add('hidden');
+  $('auth-login').classList.remove('hidden');$('auth-bootstrap').classList.add('hidden');
+  showAuthMessage('Koneksi Host berhasil. Silakan masuk menggunakan akun yang dibuat pada komputer Host.');
+ }catch(e){showAuthMessage('Koneksi gagal: '+e.message)}
+}
+
+function showAuthMessage(msg){$('auth-message').textContent=msg;$('auth-message').classList.remove('hidden')}
+function applyRoleAccess(user){
+ PBD_USER=user;
+ $('active-user').textContent=user.displayName+' • '+user.roleLabel;
+ const perms={admin:['*'],operator:['dashboard','profil','input','analisis','benahi','rkt','ksp','monitor','validasi','perbandingan'],treasurer:['dashboard','rkas','monitor'],teacher:['dashboard','analisis','benahi','rkt','ksp','monitor']};
+ document.querySelectorAll('nav [data-tab]').forEach(b=>{const p=perms[user.role]||[];b.classList.toggle('hidden',!p.includes('*')&&!p.includes(b.dataset.tab));});
+ if(user.role!=='admin'){$('user-admin-panel')?.classList.add('hidden');$('auto-backup-panel')?.classList.add('hidden');}
+}
+async function initDesktopAuth(){
+ if(!window.pbdDesktop?.authStatus){$('auth-screen').classList.add('hidden');await load();return}
+ try{
+  const st=await window.pbdDesktop.authStatus();
+  if(st.needsSetup && st.mode!=='client'){$('auth-login').classList.add('hidden');$('auth-bootstrap').classList.remove('hidden');}
+  else if(st.needsSetup && st.mode==='client'){showAuthMessage('Buat akun administrator terlebih dahulu pada komputer Host.');}
+ }catch(e){showAuthMessage(e.message)}
+}
+async function afterLogin(user){
+ PBD_USER=user;applyRoleAccess(user);$('auth-screen').classList.add('hidden');
+ try{await load();}catch(e){alert('Gagal memuat data: '+e.message)}
+ if(user.role==='admin'){loadSchoolUsers();loadAuditLog();}
+}
+async function doLogin(){
+ try{const r=await window.pbdDesktop.login({username:$('auth-username').value,password:$('auth-password').value});await afterLogin(r.user);}
+ catch(e){showAuthMessage(e.message)}
+}
+async function doBootstrap(){
+ try{
+  const r=await window.pbdDesktop.bootstrap({displayName:$('boot-name').value,username:$('boot-user').value,password:$('boot-pass').value});
+  await afterLogin(r.user);
+ }catch(e){showAuthMessage(e.message)}
+}
+async function doLogout(){
+ if(!window.pbdDesktop?.logout){$('auth-screen').classList.remove('hidden');return}
+ await window.pbdDesktop.logout();PBD_USER=null;location.reload();
+}
+async function createSchoolUser(){
+ try{
+  const r=await window.pbdDesktop.createUser({displayName:$('new-user-name').value,username:$('new-user-username').value,role:$('new-user-role').value,password:$('new-user-password').value});
+  alert('Akun '+r.user.username+' berhasil dibuat.');$('new-user-password').value='';await loadSchoolUsers();
+ }catch(e){alert('Gagal membuat akun: '+e.message)}
+}
+async function loadSchoolUsers(){
+ if(PBD_USER?.role!=='admin')return;
+ try{const users=await window.pbdDesktop.usersList();$('user-list').innerHTML=table(['Nama','Username','Peran','Status'],users.map(u=>[esc(u.display_name),esc(u.username),esc(u.role),u.active?'Aktif':'Nonaktif']));}
+ catch(e){$('user-list').innerHTML='<div class="notice">'+esc(e.message)+'</div>'}
+}
+async function loadAuditLog(){
+ if(PBD_USER?.role!=="admin")return;
+ try{const rows=await window.pbdDesktop.auditList();$('audit-list').innerHTML=table(['Waktu','Pengguna','Peran','Aktivitas','Detail'],rows.map(x=>[esc(x.created_at),esc(x.username),esc(x.role),esc(x.action),esc(x.details||'')]));}
+ catch(e){$('audit-list').innerHTML='<div class="notice">'+esc(e.message)+'</div>'}
+}
+async function saveAutoBackupSettings(){
+ try{const r=await window.pbdDesktop.setAutoBackup({enabled:$('backup-enabled').value==='true',intervalHours:+$('backup-interval').value});alert('Jadwal backup disimpan: '+(r.enabled?'aktif':'nonaktif')+'. Pengaturan berlaku setelah aplikasi dimulai ulang.');}
+ catch(e){alert(e.message)}
+}
+
+function selectedNetworkMode(){return document.querySelector('input[name="network-mode"]:checked')?.value||'standalone'}
+function updateNetworkFields(){let m=selectedNetworkMode();$('network-host-fields').classList.toggle('hidden',m!=='host');$('network-client-fields').classList.toggle('hidden',m!=='client')}
+document.querySelectorAll('input[name="network-mode"]').forEach(el=>el.addEventListener('change',updateNetworkFields));
+async function loadNetworkSettings(){
+ if(!window.pbdDesktop?.getNetworkConfig){$('network-status').innerHTML='<div class="empty">Wizard jaringan hanya tersedia pada aplikasi desktop.</div>';return}
+ try{
+  const c=await window.pbdDesktop.getNetworkConfig();
+  document.querySelector(`input[name="network-mode"][value="${c.mode}"]`).checked=true;
+  $('host-port').value=c.port||47831;
+  $('client-host').value=c.host||'';
+  $('client-port').value=c.port||47831;
+  updateNetworkFields();
+  $('network-status').innerHTML='<b>Mode aktif: '+esc(c.mode.toUpperCase())+'</b><p>Port: '+esc(c.port)+'</p>'+(c.mode==='host'?'<p><b>Token pairing:</b><br><code>'+esc(c.token||'')+'</code></p><p>Bagikan token hanya kepada perangkat sekolah yang diizinkan.</p>':'');
+ }catch(e){$('network-status').textContent='Gagal membaca pengaturan: '+e.message}
+}
+async function applyNetworkMode(){
+ if(!window.pbdDesktop?.configureNetwork){alert('Pengaturan jaringan hanya tersedia pada aplikasi desktop.');return}
+ const mode=selectedNetworkMode();
+ const cfg={mode};
+ if(mode==='host')cfg.port=+$('host-port').value||47831;
+ if(mode==='client'){cfg.host=$('client-host').value.trim();cfg.port=+$('client-port').value||47831;cfg.token=$('client-token').value.trim()}
+ $('network-result').innerHTML='<div class="notice">Menerapkan konfigurasi dan menguji koneksi...</div>';
+ try{
+  const r=await window.pbdDesktop.configureNetwork(cfg);
+  if(mode==='host'){
+   $('network-result').innerHTML='<div class="notice"><b>Host berhasil diaktifkan.</b><br>Port: '+esc(r.port)+'<br><b>Token pairing:</b><br><code>'+esc(r.token)+'</code><br>Simpan token ini dengan aman. Cari alamat IP lokal komputer Host untuk diisikan pada komputer Client.</div>';
+  }else if(mode==='client'){
+   $('network-result').innerHTML='<div class="notice"><b>Client berhasil terhubung ke Host.</b><br>Data tersimpan di Host. Saat ini: '+(r.hasData?'data sekolah ditemukan.':'database host belum berisi data.')+'</div>';
+   const loaded=await window.pbdDesktop.loadState();PBD_VERSION=loaded?.version||0;const state=loaded?.state||loaded;if(state)Object.assign(S,state);else Object.assign(S,{profile:{school:'',npsn:'',level:'SD',year:'2027',region:'',principal:'',teamlead:''},indicators:[],officialRecommendations:[],officialPriorityRecommendations:[],raporMetadata:{},roots:{},rkt:[],budgets:[],ksp:{},snapshots:[]});
+   render();fillProfile();fillKsp();
+  }else{
+   $('network-result').innerHTML='<div class="notice">Mode Standalone aktif. Data akan disimpan pada komputer ini.</div>';
+   const loaded=await window.pbdDesktop.loadState();PBD_VERSION=loaded?.version||0;const state=loaded?.state||loaded;if(state)Object.assign(S,state);render();fillProfile();fillKsp();
+  }
+  await loadNetworkSettings();
+ }catch(e){$('network-result').innerHTML='<div class="notice" style="border-color:#bd4545">Gagal: '+esc(e.message)+'</div>'}
+}
+
+initDesktopAuth();
+loadNetworkSettings();
+</script></body></html>

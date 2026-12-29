@@ -1,0 +1,14 @@
+PBD SMART SCHOOL — LICENSE AND USE NOTICE
+
+Copyright (c) PBD SMART SCHOOL project contributors.
+
+This software is provided for evaluation and deployment by authorized educational
+institutions. Redistribution of the installer is permitted only with this notice
+and without misrepresenting the software as an official Ministry of Education
+application or an officially certified product.
+
+The application is an independent planning-support tool. Users must verify
+Rapor Pendidikan data, recommendations, RKT, RKAS, and KSP against current
+official rules and school decisions before adoption.
+
+Third-party components remain subject to their respective licenses.

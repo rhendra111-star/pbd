@@ -1,0 +1,72 @@
+{
+  "name": "pbd-smart-school-desktop",
+  "version": "0.6.0",
+  "description": "PBD SMART SCHOOL V0.6 - Document Generator and Validation Engine for SD/SMP",
+  "main": "app/electron/main.cjs",
+  "author": "PBD SMART SCHOOL",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:dir": "electron-builder --dir",
+    "postinstall": "electron-builder install-app-deps",
+    "check": "node --check app/electron/main.cjs && node --check app/electron/preload.cjs",
+    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "id.pbdsmartschool.desktop",
+    "productName": "PBD SMART SCHOOL",
+    "asar": true,
+    "files": [
+      "app/**/*",
+      "node_modules/**/*",
+      "package.json",
+      "!node_modules/.cache/**/*",
+      "!**/*.map"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "PBD_SMART_SCHOOL_Setup_${version}_${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PBD SMART SCHOOL",
+      "uninstallDisplayName": "PBD SMART SCHOOL",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "build/installer.ico",
+      "uninstallerIcon": "build/uninstaller.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "license": "LICENSE.txt"
+    },
+    "npmRebuild": true,
+    "artifactName": "PBD_SMART_SCHOOL_Setup_${version}_${arch}.${ext}",
+    "electronVersion": "33.2.1"
+  }
+}
