@@ -1,0 +1,65 @@
+{
+  "profile_id": "kemendikdasmen_rapor_pendidikan_xlsx_v1",
+  "display_name": "Rapor Pendidikan Kemendikdasmen (SD/SMP)",
+  "file_types": [
+    ".xlsx",
+    ".xls"
+  ],
+  "recognition": {
+    "required_title_pattern": "LAPORAN RAPOR PENDIDIKAN {NAMA SEKOLAH} TAHUN {YYYY}",
+    "required_sheet": "2. LAPORAN RAPOR",
+    "sheet_name_normalization": "case-insensitive; ignore spaces and punctuation",
+    "required_report_headers": [
+      "Indikator",
+      "Capaian",
+      "Skor Rapor"
+    ],
+    "header_row": "auto-detect within first 20 rows"
+  },
+  "sheets": {
+    "report": "2. LAPORAN RAPOR",
+    "recommendations_overall": "2.1 REKOM. KESELURUHAN (optional)",
+    "recommendations_priority": "2.2 REKOM. PRIORITAS (optional)",
+    "ignored_for_indicator_import": [
+      "1. PANDUAN PBD",
+      "3. LEMBAR KERJA RKJP",
+      "4. LEMBAR KERJA ARKAS"
+    ]
+  },
+  "report_columns": {
+    "A": "code",
+    "B": "indicator_and_definition",
+    "C": "achievement_label",
+    "D": "score_current_year",
+    "E": "achievement_definition",
+    "F": "score_change",
+    "G": "score_previous_year",
+    "H": "district_rank",
+    "I": "national_rank",
+    "J": "data_source"
+  },
+  "recommendation_columns": {
+    "A": "number",
+    "B": "priority_indicator",
+    "C": "achievement",
+    "D": "score",
+    "E": "cause_level_1",
+    "F": "cause_level_2",
+    "G": "benahi",
+    "H": "benahi_inspiration",
+    "I": "reference_url",
+    "J": "arkas_activity"
+  },
+  "metadata": {
+    "school_and_level": "report title",
+    "year": "report title",
+    "npsn": "8-digit token in filename; confirm in school profile",
+    "report_updated": "cell J5"
+  },
+  "validation": {
+    "report_rows_must_include_indicator_code_and_name": true,
+    "recommendation_sheets_optional": true,
+    "preserve_numeric_and_percent_values_as_displayed_text": true,
+    "never_infer_root_causes_from_scores": true
+  }
+}

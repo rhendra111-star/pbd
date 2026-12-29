@@ -1,17 +1,16 @@
 {
   "name": "pbd-smart-school-desktop",
-  "version": "0.6.0",
-  "description": "PBD SMART SCHOOL V0.6 - Document Generator and Validation Engine for SD/SMP",
+  "version": "0.6.1",
+  "description": "PBD SMART SCHOOL V0.6.1 - Template Recognition for Rapor Pendidikan",
   "main": "app/electron/main.cjs",
   "author": "PBD SMART SCHOOL",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
-    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64 --publish never",
+    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64",
     "postinstall": "electron-builder install-app-deps",
-    "check": "node --check app/electron/main.cjs && node --check app/electron/preload.cjs",
-    "dist:win:clean": "node scripts/clean-release.cjs && electron-builder --win nsis --x64"
+    "check": "node --check app/electron/main.cjs && node --check app/electron/preload.cjs"
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",

@@ -91,7 +91,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 </section>
 <section id="profil" class="tab hidden"><div class="panel"><h2>Profil satuan pendidikan</h2><div class="row"><div class="field"><label>Nama sekolah</label><input id="school" placeholder="Nama satuan pendidikan"></div><div class="field"><label>NPSN</label><input id="npsn" placeholder="NPSN"></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Jenjang</label><select id="level"><option>SD</option><option>SMP</option></select></div><div class="field"><label>Tahun perencanaan</label><select id="year"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></div><div class="field"><label>Kabupaten/Kota</label><input id="region" placeholder="Kabupaten/Kota"></div></div><div class="row" style="margin-top:10px"><div class="field"><label>Nama kepala sekolah</label><input id="principal" placeholder="Nama kepala sekolah"></div><div class="field"><label>Ketua tim PBD</label><input id="teamlead" placeholder="Nama ketua tim"></div></div><div class="actions"><button class="primary" onclick="saveProfile()">Simpan profil</button></div></div></section>
 <section id="input" class="tab hidden">
-<div class="panel"><h2>Impor data Rapor Pendidikan</h2><p class="sub">Impor langsung file Excel Rapor Pendidikan Kemendikdasmen. Format laporan resmi dengan sheet 2. LAPORAN RAPOR, 2.1 REKOM. KESELURUHAN, dan 2.2 REKOM. PRIORITAS dipetakan otomatis.</p><div class="field"><label>Pilih file</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></div><div class="actions"><button class="primary" onclick="importFile()">Impor dan petakan kolom</button><button class="btn secondary" onclick="downloadTemplate()">Unduh template CSV</button><button class="btn secondary" onclick="loadDemo()">Muat data simulasi</button></div><div class="notice">Format resmi dikenali berdasarkan nama sheet dan posisi kolom pada workbook. Sistem membaca kode/nama indikator, capaian, skor 2026, definisi capaian, perubahan skor 2025, skor 2025, peringkat kabupaten/kota dan nasional, sumber data, rekomendasi keseluruhan, rekomendasi prioritas, akar masalah, inspirasi Benahi, tautan referensi, serta padanan kegiatan ARKAS. File asli tidak diubah.</div><div id="import-msg"></div></div>
+<div class="panel"><h2>Impor data Rapor Pendidikan</h2><p class="sub">Impor langsung file Excel Rapor Pendidikan Kemendikdasmen. Template Rapor Pendidikan Kemendikdasmen dikenali otomatis melalui identitas sheet, judul laporan, dan susunan header. Sheet rekomendasi dibaca bila tersedia.</p><div class="field"><label>Pilih file</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></div><div class="actions"><button class="primary" onclick="importFile()">Impor dan petakan kolom</button><button class="btn secondary" onclick="downloadTemplate()">Unduh template CSV</button><button class="btn secondary" onclick="loadDemo()">Muat data simulasi</button></div><div class="notice">Format resmi dikenali berdasarkan nama sheet (termasuk variasi spasi/tanda baca), judul laporan, dan header kolom. Posisi baris header dapat berubah selama struktur kolom utama tetap sesuai template. Sistem membaca kode/nama indikator, capaian, skor 2026, definisi capaian, perubahan skor 2025, skor 2025, peringkat kabupaten/kota dan nasional, sumber data, rekomendasi keseluruhan, rekomendasi prioritas, akar masalah, inspirasi Benahi, tautan referensi, serta padanan kegiatan ARKAS. File asli tidak diubah.</div><div id="import-msg"></div></div>
 <div class="panel"><h2>Data hasil impor</h2><div id="data-preview" class="empty">Belum ada data.</div></div>
 </section>
 <section id="analisis" class="tab hidden">
@@ -187,11 +187,28 @@ function classify(label){let l=String(label||'').toLowerCase();if(/perlu.*(inter
 function normalizeRows(rows){return rows.map((o,i)=>{let indicator=pick(o,['indikator','nama indikator','nama_indikator','aspek','komponen','indicator','name']);return{id:'i'+Date.now()+'_'+i,code:String(pick(o,['kode indikator','kode','id indikator'])),indicator:String(indicator||''),domain:String(pick(o,['domain','dimensi','aspek'])) ,score:String(pick(o,['capaian','nilai','skor','score','hasil'])),label:String(pick(o,['kategori','label','predikat','status','capaian kategori'])),year:String(pick(o,['tahun','year'])||S.profile.year),target:String(pick(o,['target','target capaian'])),recommendation:String(pick(o,['rekomendasi benahi','rekomendasi','benahi'])) ,priority:classify(pick(o,['kategori','label','predikat','status','capaian kategori']))}}).filter(x=>x.indicator)}
 function cellText(v){return String(v??'').trim()}
 function splitIndicatorTitle(v){let a=cellText(v).split(/\r?\n/);return {name:(a.shift()||'').trim(),definition:a.join(' ').trim()}}
+function findOfficialSheet(wb,expected){
+ const key=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const wanted=key(expected);
+ return (wb.SheetNames||[]).find(n=>key(n)===wanted)||
+   (wb.SheetNames||[]).find(n=>key(n).includes(wanted)||wanted.includes(key(n)))||'';
+}
+function findHeaderRow(rows,required,limit=20){
+ const norm=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ for(let i=0;i<Math.min(rows.length,limit);i++){
+  const cells=(rows[i]||[]).map(norm);
+  if(required.every(term=>cells.some(c=>c.includes(norm(term)))))return i;
+ }
+ return -1;
+}
 function parseOfficialRecommendationSheet(wb,sheetName){
- const ws=wb.Sheets[sheetName];if(!ws)return [];
+ const resolved=findOfficialSheet(wb,sheetName);
+ const ws=resolved?wb.Sheets[resolved]:null;if(!ws)return [];
  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+ const headerRow=findHeaderRow(rows,['Identifikasi','Akar Masalah','Kegiatan Benahi']);
+ if(headerRow<0)return [];
  const out=[];
- for(let i=7;i<rows.length;i++){
+ for(let i=headerRow+1;i<rows.length;i++){
   const r=rows[i]||[];
   if(!cellText(r[0])&&!cellText(r[1]))continue;
   if(!cellText(r[1]))continue;
@@ -205,12 +222,14 @@ function parseOfficialRecommendationSheet(wb,sheetName){
  return out;
 }
 function parseOfficialPbdWorkbook(wb,fileName){
- const reportName='2. LAPORAN RAPOR';
- const ws=wb.Sheets[reportName];
- if(!ws)throw Error('Sheet "2. LAPORAN RAPOR" tidak ditemukan. Pastikan file merupakan unduhan Rapor Pendidikan Kemendikdasmen.');
+ const reportName=findOfficialSheet(wb,'2. LAPORAN RAPOR');
+ const ws=reportName?wb.Sheets[reportName]:null;
+ if(!ws)throw Error('Sheet laporan Rapor Pendidikan tidak ditemukan. Sistem mencari sheet bernama "2. LAPORAN RAPOR" atau variasi penulisannya.');
  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
  const title=cellText((rows[0]||[])[0]);
  if(!/LAPORAN\s+RAPOR\s+PENDIDIKAN/i.test(title))throw Error('Judul sheet laporan tidak sesuai format Rapor Pendidikan Kemendikdasmen.');
+ const headerRow=findHeaderRow(rows,['Indikator','Capaian','Skor Rapor']);
+ if(headerRow<0)throw Error('Struktur kolom sheet laporan tidak cocok dengan template Rapor Pendidikan. Pastikan kolom Indikator, Capaian, dan Skor Rapor tersedia.');
  const metaMatch=title.match(/LAPORAN\s+RAPOR\s+PENDIDIKAN\s+(.+?)\s+TAHUN\s+(\d{4})/i);
  const metadata={
   title,school:metaMatch?metaMatch[1].trim():'',
@@ -220,7 +239,7 @@ function parseOfficialPbdWorkbook(wb,fileName){
   reportUpdated:cellText((rows[4]||[])[9]).replace(/^Laporan diperbarui\s*/i,'')
  };
  const indicators=[];let current=null;
- for(let i=7;i<rows.length;i++){
+ for(let i=headerRow+1;i<rows.length;i++){
   const r=rows[i]||[];
   const code=cellText(r[0]), rawName=cellText(r[1]);
   if(!code){
@@ -259,7 +278,7 @@ async function importFile(){
    if(!window.XLSX)throw Error('Pustaka Excel lokal belum termuat. Periksa instalasi aplikasi.');
    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
    const sheetNames=wb.SheetNames||[];
-   if(sheetNames.includes('2. LAPORAN RAPOR')){
+   if(findOfficialSheet(wb,'2. LAPORAN RAPOR')){
     const parsed=parseOfficialPbdWorkbook(wb,f.name);
     S.indicators=parsed.indicators;
     S.selectedPriorities=[];
