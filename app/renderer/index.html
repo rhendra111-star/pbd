@@ -651,12 +651,12 @@ async function deleteImportedRaporData(){
  const warning='Aplikasi akan membuat backup database otomatis, lalu menghapus data impor Rapor Pendidikan dan refleksi yang terkait. RKT, RKAS, KSP, profil, akun, serta pengesahan dipertahankan.'+(clearSnapshots?' Snapshot antar-tahun juga akan dihapus.':' Snapshot antar-tahun akan dipertahankan.')+' Lanjutkan?';
  if(!confirm(warning))return;
  try{
-  const result=await window.pbdDesktop.deleteRaporData({clearSnapshots});
+  const result=await window.pbdDesktop.deleteRaporData({clearSnapshots,state:JSON.parse(JSON.stringify(S))});
   if(!result?.ok||!result.state)throw new Error('Server tidak mengembalikan status penghapusan yang valid.');
   Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,result.state);PBD_VERSION=result.version||PBD_VERSION;
   localStorage.setItem('pbd-smart-school-v3',JSON.stringify(S));render();fillProfile();fillKsp();fillApproval();renderRaporDeleteSummary();
   $('delete-rapor-confirm').value='';$('delete-rapor-snapshots').checked=false;
-  $('rapor-delete-result').innerHTML='<div class="notice"><b>Data Rapor Pendidikan berhasil dihapus.</b><br>Backup otomatis: '+esc(result.backupPath||'tersimpan')+'<br>Jumlah data yang dihapus: '+esc(JSON.stringify(result.deleted||{}))+'</div>';
+  $('rapor-delete-result').innerHTML='<div class="notice"><b>Data Rapor Pendidikan berhasil dihapus.</b><br>Backup database: '+esc(result.backupPath||'tersimpan')+'<br>Backup state: '+esc(result.stateBackupPath||'tersimpan')+'<br>Jumlah data yang dihapus: '+esc(JSON.stringify(result.deleted||{}))+'</div>';
   alert('Penghapusan selesai. Data RKT, RKAS, KSP, profil sekolah, dan akun tetap dipertahankan.');
  }catch(e){$('rapor-delete-result').innerHTML='<div class="notice" style="border-color:#bd4545">Penghapusan gagal: '+esc(e.message)+'</div>';alert('Penghapusan gagal: '+e.message);}
 }

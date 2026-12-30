@@ -25,3 +25,10 @@
 - Snapshot antar-tahun dapat dipertahankan atau dihapus secara terpisah dengan konfirmasi eksplisit.
 - Menambahkan audit log untuk aktivitas penghapusan.
 - Memperbaiki duplikasi key script `dist:win:clean` pada package.json dan memastikan `--publish never` tetap digunakan.
+
+
+## V0.6.1.1 – Fix penghapusan Rapor
+- Perbaikan untuk instalasi yang belum memiliki baris app_state di SQLite dan masih memuat state aktif dari localStorage.
+- Renderer mengirim snapshot state aktif ke proses utama saat meminta penghapusan.
+- Sistem hanya memakai snapshot fallback bila SQLite belum memiliki state; state SQLite yang sudah ada tetap menjadi sumber utama.
+- Membuat backup SQLite dan backup JSON state sebelum penghapusan.
