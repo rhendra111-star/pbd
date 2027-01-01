@@ -1,7 +1,7 @@
 {
   "name": "pbd-smart-school-desktop",
-  "version": "0.6.1",
-  "description": "PBD SMART SCHOOL V0.6.1 - Document Generator, Validation Engine, and Rapor Data Management for SD/SMP",
+  "version": "0.6.2",
+  "description": "PBD SMART SCHOOL V0.6.2 - Advanced Rapor Importer, Document Generator, Validation Engine",
   "main": "app/electron/main.cjs",
   "author": "PBD SMART SCHOOL",
   "license": "UNLICENSED",

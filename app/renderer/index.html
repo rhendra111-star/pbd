@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PBD SMART SCHOOL 3.0 — V0.6.1</title>
+<title>PBD SMART SCHOOL 3.0 — V0.6.2</title>
 <script src="../../node_modules/xlsx/dist/xlsx.full.min.js"></script>
 <style>
 :root{--navy:#102f49;--blue:#1769aa;--cyan:#eaf5fc;--bg:#f3f6fa;--ink:#1d2b3a;--muted:#68798b;--line:#dce4ec;--green:#16845b;--amber:#b7791f;--red:#bd4545}
@@ -152,20 +152,26 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 </div>
 </section>
 
-</div></div></main><footer>PBD SMART SCHOOL 3.0 • Prototipe lokal • Validasi manusia diperlukan sebelum pengesahan dokumen.</footer>
+</div></div></main><footer>PBD SMART SCHOOL 3.0 • V0.6.2 • Prototipe lokal • Validasi manusia diperlukan sebelum pengesahan dokumen.</footer>
 <script>
+let PBD_VERSION=0;
+let PBD_SAVE_QUEUE=Promise.resolve();
+let PBD_LAST_SAVE_ERROR=null;
 const S={profile:{school:'',npsn:'',level:'SD',year:'2027',region:'',principal:'',teamlead:''},indicators:[],officialRecommendations:[],officialPriorityRecommendations:[],raporMetadata:{},roots:{},selectedPriorities:[],rkt:[],budgets:[],ksp:{},approvals:{},snapshots:[]};
 const $=id=>document.getElementById(id);
 function save(){
   localStorage.setItem('pbd-smart-school-v3',JSON.stringify(S));
   if(window.pbdDesktop?.saveState){
     const snapshot=JSON.parse(JSON.stringify(S));
+    PBD_LAST_SAVE_ERROR=null;
     PBD_SAVE_QUEUE=PBD_SAVE_QUEUE.then(()=>window.pbdDesktop.saveState(snapshot,PBD_VERSION))
-      .then(r=>{if(r?.version)PBD_VERSION=r.version;})
+      .then(r=>{if(r?.version!==undefined)PBD_VERSION=r.version;return r;})
       .catch(err=>{
+        PBD_LAST_SAVE_ERROR=String(err?.message||err);
         console.error('SQLite save failed:',err);
-        if(String(err.message||err).includes('CONFLICT')){if(confirm('Data telah berubah di komputer lain. Muat ulang data terbaru sekarang?'))load();}
-        else alert('Penyimpanan gagal: '+err.message);
+        if(PBD_LAST_SAVE_ERROR.includes('CONFLICT')){if(confirm('Data telah berubah di komputer lain. Muat ulang data terbaru sekarang?'))load();}
+        else alert('Penyimpanan gagal: '+PBD_LAST_SAVE_ERROR);
+        return null;
       });
   }
   render();
@@ -197,69 +203,65 @@ function classify(label){let l=String(label||'').toLowerCase();if(/perlu.*(inter
 function normalizeRows(rows){return rows.map((o,i)=>{let indicator=pick(o,['indikator','nama indikator','nama_indikator','aspek','komponen','indicator','name']);return{id:'i'+Date.now()+'_'+i,code:String(pick(o,['kode indikator','kode','id indikator'])),indicator:String(indicator||''),domain:String(pick(o,['domain','dimensi','aspek'])) ,score:String(pick(o,['capaian','nilai','skor','score','hasil'])),label:String(pick(o,['kategori','label','predikat','status','capaian kategori'])),year:String(pick(o,['tahun','year'])||S.profile.year),target:String(pick(o,['target','target capaian'])),recommendation:String(pick(o,['rekomendasi benahi','rekomendasi','benahi'])) ,priority:classify(pick(o,['kategori','label','predikat','status','capaian kategori']))}}).filter(x=>x.indicator)}
 function cellText(v){return String(v??'').trim()}
 function splitIndicatorTitle(v){let a=cellText(v).split(/\r?\n/);return {name:(a.shift()||'').trim(),definition:a.join(' ').trim()}}
-function parseOfficialRecommendationSheet(wb,sheetName){
- const ws=wb.Sheets[sheetName];if(!ws)return [];
- const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
- const out=[];
- for(let i=7;i<rows.length;i++){
-  const r=rows[i]||[];
-  if(!cellText(r[0])&&!cellText(r[1]))continue;
-  if(!cellText(r[1]))continue;
-  out.push({
-   number:cellText(r[0]),priorityIndicator:cellText(r[1]),achievement:cellText(r[2]),score:cellText(r[3]),
-   causeLevel1:cellText(r[4]),causeLevel2:cellText(r[5]),benahi:cellText(r[6]),
-   inspiration:cellText(r[7]),referenceUrl:cellText(r[8]),arkas:cellText(r[9]),
-   sourceSheet:sheetName
-  });
+function findSheetName(wb,exact,pattern){
+ const names=wb.SheetNames||[];
+ if(names.includes(exact))return exact;
+ const re=new RegExp(pattern,'i');
+ return names.find(n=>re.test(norm(n)))||names.find(n=>re.test(n))||null;
+}
+function findHeaderRow(rows,required,maxScan=30){
+ for(let i=0;i<Math.min(rows.length,maxScan);i++){
+  const vals=(rows[i]||[]).map(v=>norm(cellText(v)));
+  if(required.every(k=>vals.some(v=>v===norm(k)||v.includes(norm(k)))))return i;
  }
- return out;
+ return -1;
+}
+function parseOfficialRecommendationSheet(wb,sheetName,pattern){
+ const resolved=wb.Sheets[sheetName]?sheetName:findSheetName(wb,sheetName,pattern);
+ const ws=resolved?wb.Sheets[resolved]:null;if(!ws)return {rows:[],sheet:null,headerRow:-1,skipped:0};
+ const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+ const headerRow=findHeaderRow(rows,['indikator','capaian']);
+ const start=headerRow>=0?headerRow+1:7;const out=[];let skipped=0;
+ for(let i=start;i<rows.length;i++){
+  const r=rows[i]||[];
+  if(!cellText(r[1])){if(r.some(v=>cellText(v)))skipped++;continue;}
+  out.push({number:cellText(r[0]),priorityIndicator:cellText(r[1]),achievement:cellText(r[2]),score:cellText(r[3]),causeLevel1:cellText(r[4]),causeLevel2:cellText(r[5]),benahi:cellText(r[6]),inspiration:cellText(r[7]),referenceUrl:cellText(r[8]),arkas:cellText(r[9]),sourceSheet:resolved,rowNumber:i+1});
+ }
+ return {rows:out,sheet:resolved,headerRow,skipped};
 }
 function parseOfficialPbdWorkbook(wb,fileName){
- const reportName='2. LAPORAN RAPOR';
- const ws=wb.Sheets[reportName];
- if(!ws)throw Error('Sheet "2. LAPORAN RAPOR" tidak ditemukan. Pastikan file merupakan unduhan Rapor Pendidikan Kemendikdasmen.');
+ const reportName=findSheetName(wb,'2. LAPORAN RAPOR','LAPORAN.*RAPOR');
+ const ws=reportName?wb.Sheets[reportName]:null;
+ if(!ws)throw Error('Sheet laporan Rapor Pendidikan tidak ditemukan. Sheet yang tersedia: '+(wb.SheetNames||[]).join(', '));
  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
  const title=cellText((rows[0]||[])[0]);
  if(!/LAPORAN\s+RAPOR\s+PENDIDIKAN/i.test(title))throw Error('Judul sheet laporan tidak sesuai format Rapor Pendidikan Kemendikdasmen.');
  const metaMatch=title.match(/LAPORAN\s+RAPOR\s+PENDIDIKAN\s+(.+?)\s+TAHUN\s+(\d{4})/i);
- const metadata={
-  title,school:metaMatch?metaMatch[1].trim():'',
-  year:metaMatch?metaMatch[2]:'',
-  level:metaMatch?( /^SMP\b/i.test(metaMatch[1].trim())?'SMP':(/^SD\b/i.test(metaMatch[1].trim())?'SD':'')):'',
-  npsn:(String(fileName||'').match(/(?:^|[^0-9])(\d{8})(?:[^0-9]|$)/)||[])[1]||'',
-  reportUpdated:cellText((rows[4]||[])[9]).replace(/^Laporan diperbarui\s*/i,'')
- };
- const indicators=[];let current=null;
- for(let i=7;i<rows.length;i++){
-  const r=rows[i]||[];
-  const code=cellText(r[0]), rawName=cellText(r[1]);
+ const metadata={title,school:metaMatch?metaMatch[1].trim():'',year:metaMatch?metaMatch[2]:'',level:metaMatch?(/^SMP\b/i.test(metaMatch[1].trim())?'SMP':(/^SD\b/i.test(metaMatch[1].trim())?'SD':'')):'',npsn:(String(fileName||'').match(/(?:^|[^0-9])(\d{8})(?:[^0-9]|$)/)||[])[1]||'',reportUpdated:cellText((rows[4]||[])[9]).replace(/^Laporan diperbarui\s*/i,'')};
+ const headerRow=findHeaderRow(rows,['indikator','capaian']);
+ if(headerRow<0)throw Error('Header tabel indikator tidak ditemukan. Pastikan kolom Indikator dan Capaian tersedia.');
+ const indicators=[];let current=null,subRows=0,unmappedRows=0,codeRows=0;
+ for(let i=headerRow+1;i<rows.length;i++){
+  const r=rows[i]||[];const code=cellText(r[0]),rawName=cellText(r[1]);
   if(!code){
-   if(current&&rawName){
-    current.subIndicators.push({name:splitIndicatorTitle(rawName).name,definition:splitIndicatorTitle(rawName).definition,
-      achievement:cellText(r[2]),score:cellText(r[3]),definitionAchievement:cellText(r[4]),
-      change:cellText(r[5]),score2025:cellText(r[6])});
-   }
+   if(current&&rawName){const parts=splitIndicatorTitle(rawName);current.subIndicators.push({name:parts.name,definition:parts.definition,achievement:cellText(r[2]),score:cellText(r[3]),definitionAchievement:cellText(r[4]),change:cellText(r[5]),score2025:cellText(r[6]),sourceRow:i+1});subRows++;}
+   else if(r.some(v=>cellText(v)))unmappedRows++;
    continue;
   }
-  if(!rawName)continue;
-  const titleParts=splitIndicatorTitle(rawName);
-  const codeParts=code.split('.');
-  const group=codeParts[0]||'';
-  const isScore=/\.skor$/i.test(code);
-  current={
-   id:'rapor_'+code.replace(/[^a-z0-9]/gi,'_'),code,indicator:titleParts.name||rawName,
-   definition:titleParts.definition,domain:'',groupCode:group,
-   label:cellText(r[2]),score:cellText(r[3]),definitionAchievement:cellText(r[4]),
-   change:cellText(r[5]),score2025:cellText(r[6]),rankDistrict:cellText(r[7]),
-   rankNational:cellText(r[8]),dataSource:cellText(r[9]),year:metadata.year||'',
-   priority:classify(cellText(r[2])),isScore,subIndicators:[]
-  };
-  indicators.push(current);
+  if(!rawName){unmappedRows++;continue;}
+  // Accept official code patterns such as A.1, A.1.skor, A.1.1, and future letter/number groups.
+  if(!/^[A-Z]\.[0-9]+(?:\.[A-Za-z0-9_-]+)*$/i.test(code)){unmappedRows++;continue;}
+  const titleParts=splitIndicatorTitle(rawName);const group=code.split('.')[0]||'';const isScore=/\.skor$/i.test(code);
+  current={id:'rapor_'+code.replace(/[^a-z0-9]/gi,'_'),code,indicator:titleParts.name||rawName,definition:titleParts.definition,domain:'',groupCode:group,label:cellText(r[2]),score:cellText(r[3]),definitionAchievement:cellText(r[4]),change:cellText(r[5]),score2025:cellText(r[6]),rankDistrict:cellText(r[7]),rankNational:cellText(r[8]),dataSource:cellText(r[9]),year:metadata.year||'',priority:classify(cellText(r[2])),isScore,subIndicators:[],sourceRow:i+1};
+  indicators.push(current);codeRows++;
  }
- if(!indicators.length)throw Error('Tidak ditemukan baris indikator pada sheet laporan.');
- const overall=parseOfficialRecommendationSheet(wb,'2.1 REKOM. KESELURUHAN');
- const priority=parseOfficialRecommendationSheet(wb,'2.2 REKOM. PRIORITAS');
- return {metadata,indicators,overall,priority};
+ if(!indicators.length)throw Error('Tidak ditemukan baris indikator berkode pada sheet laporan.');
+ const overallResult=parseOfficialRecommendationSheet(wb,'2.1 REKOM. KESELURUHAN','REKOM.*KESELURUHAN');
+ const priorityResult=parseOfficialRecommendationSheet(wb,'2.2 REKOM. PRIORITAS','REKOM.*PRIORITAS');
+ const uniqueCodes=new Set(indicators.map(x=>x.code));
+ const diagnostics={reportSheet:reportName,headerRow:headerRow+1,indicatorCodeRows:codeRows,uniqueIndicatorCodes:uniqueCodes.size,subIndicatorRows:subRows,unmappedRows,overallRows:overallResult.rows.length,priorityRows:priorityResult.rows.length,overallSheet:overallResult.sheet,prioritySheet:priorityResult.sheet};
+ if(uniqueCodes.size!==indicators.length)throw Error('Ditemukan kode indikator duplikat. Impor dibatalkan agar data tidak tertimpa.');
+ return {metadata,indicators,overall:overallResult.rows,priority:priorityResult.rows,diagnostics};
 }
 async function importFile(){
  let f=$('file').files[0];if(!f)return alert('Pilih file.');
@@ -281,14 +283,15 @@ async function importFile(){
     if(parsed.metadata.level)S.profile.level=parsed.metadata.level;
     if(parsed.metadata.year)S.profile.year=parsed.metadata.year;
     save();fillProfile();
-    $('import-msg').innerHTML='<div class="notice"><b>Impor Rapor Pendidikan resmi berhasil.</b><br>'+
+    await PBD_SAVE_QUEUE;
+    if(PBD_LAST_SAVE_ERROR)throw Error('Data berhasil dibaca tetapi gagal disimpan ke database: '+PBD_LAST_SAVE_ERROR+'. Jangan tutup aplikasi sebelum penyimpanan berhasil.');
+    $('import-msg').innerHTML='<div class="notice"><b>Impor Rapor Pendidikan resmi berhasil dan tersimpan.</b><br>'+
       'Sekolah: '+esc(parsed.metadata.school||'Nama sekolah tidak terbaca')+
       ' • Jenjang terdeteksi: '+esc(parsed.metadata.level||'Periksa profil')+
       ' • Tahun: '+esc(parsed.metadata.year||'Tidak terbaca')+
       (parsed.metadata.npsn?' • NPSN: '+esc(parsed.metadata.npsn):' • NPSN perlu dikonfirmasi')+
-      '<br>Indikator/skor: '+parsed.indicators.length+
-      ' • Rekomendasi keseluruhan: '+parsed.overall.length+
-      ' • Rekomendasi prioritas: '+parsed.priority.length+
+      '<br>Indikator berkode: '+parsed.diagnostics.indicatorCodeRows+' • Subindikator/rincian: '+parsed.diagnostics.subIndicatorRows+' • Baris belum terpetakan: '+parsed.diagnostics.unmappedRows+
+      '<br>Rekomendasi keseluruhan: '+parsed.diagnostics.overallRows+' • Rekomendasi prioritas: '+parsed.diagnostics.priorityRows+
       '<br>Data indikator dan rekomendasi resmi disimpan. Periksa kembali profil sekolah dan hasil pemetaan sebelum menyusun RKT/RKAS/KSP.</div>';
     return;
    }
