@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PBD SMART SCHOOL 3.0 — V0.6.2</title>
+<title>PBD SMART SCHOOL 3.0 — V0.6.4</title>
 <script src="../../node_modules/xlsx/dist/xlsx.full.min.js"></script>
 <style>
 :root{--navy:#102f49;--blue:#1769aa;--cyan:#eaf5fc;--bg:#f3f6fa;--ink:#1d2b3a;--muted:#68798b;--line:#dce4ec;--green:#16845b;--amber:#b7791f;--red:#bd4545}
@@ -64,7 +64,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
  </div>
 </div>
 
-<header><div><h1>PBD SMART SCHOOL</h1><p>Perencanaan Berbasis Data • Satuan Pendidikan SD & SMP</p></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="active-user" class="version">Belum login</span><button class="btn secondary" onclick="doLogout()">Keluar</button><span class="version">VERSI 3.0 • HYBRID OFFLINE</span></div></header>
+<header><div><h1>PBD SMART SCHOOL</h1><p>Perencanaan Berbasis Data • Satuan Pendidikan SD & SMP</p></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="active-user" class="version">Belum login</span><button class="btn secondary" onclick="doLogout()">Keluar</button><span class="version">VERSI 3.0 • V0.6.4 • HYBRID OFFLINE</span></div></header>
 <main><div class="layout">
 <nav class="no-print">
 <button class="active" data-tab="dashboard">▦ Dashboard</button>
@@ -79,6 +79,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 <button data-tab="validasi">☑ Validasi Dokumen</button>
 <button data-tab="perbandingan">⇄ Perbandingan Tahun</button>
 <button data-tab="network">⚙ Pengaturan Awal</button>
+<button data-tab="users" class="admin-only">♙ Manajemen Akun</button>
 <button data-tab="hapus-rapor" class="admin-only">⌫ Hapus Data Rapor</button>
 </nav>
 <div class="content">
@@ -94,6 +95,67 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:16px}
 <section id="input" class="tab hidden">
 <div class="panel"><h2>Impor data Rapor Pendidikan</h2><p class="sub">Impor langsung file Excel Rapor Pendidikan Kemendikdasmen. Format laporan resmi dengan sheet 2. LAPORAN RAPOR, 2.1 REKOM. KESELURUHAN, dan 2.2 REKOM. PRIORITAS dipetakan otomatis.</p><div class="field"><label>Pilih file</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></div><div class="actions"><button class="primary" onclick="importFile()">Impor dan petakan kolom</button><button class="btn secondary" onclick="downloadTemplate()">Unduh template CSV</button><button class="btn secondary" onclick="loadDemo()">Muat data simulasi</button></div><div class="notice">Format resmi dikenali berdasarkan nama sheet dan posisi kolom pada workbook. Sistem membaca kode/nama indikator, capaian, skor 2026, definisi capaian, perubahan skor 2025, skor 2025, peringkat kabupaten/kota dan nasional, sumber data, rekomendasi keseluruhan, rekomendasi prioritas, akar masalah, inspirasi Benahi, tautan referensi, serta padanan kegiatan ARKAS. File asli tidak diubah.</div><div id="import-msg"></div></div>
 <div class="panel"><h2>Data hasil impor</h2><div id="data-preview" class="empty">Belum ada data.</div></div>
+</section>
+<section id="network" class="tab hidden">
+<div class="panel">
+<h2>Pengaturan Awal Satuan Pendidikan</h2>
+<p class="sub">Lengkapi konfigurasi dasar sekolah. Pengaturan disimpan pada data sekolah.</p>
+<div class="grid2">
+ <div class="field"><label>Nama satuan pendidikan</label><input id="setup-school" placeholder="Nama sekolah"></div>
+ <div class="field"><label>NPSN</label><input id="setup-npsn" placeholder="8 digit NPSN" maxlength="8"></div>
+ <div class="field"><label>Jenjang</label><select id="setup-level"><option value="SD">SD</option><option value="SMP">SMP</option></select></div>
+ <div class="field"><label>Tahun perencanaan aktif</label><select id="setup-year"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option></select></div>
+ <div class="field"><label>Kabupaten/Kota</label><input id="setup-region" placeholder="Kabupaten/Kota"></div>
+ <div class="field"><label>Nama Kepala Sekolah</label><input id="setup-principal" placeholder="Nama lengkap"></div>
+ <div class="field"><label>Ketua Tim PBD</label><input id="setup-teamlead" placeholder="Nama ketua tim"></div>
+</div>
+<div class="actions"><button class="primary" onclick="saveInitialSettings()">Simpan pengaturan sekolah</button><button class="btn secondary" onclick="loadInitialSettings()">Muat ulang</button></div>
+<div id="setup-profile-result" class="notice hidden"></div>
+</div>
+<div class="panel">
+<h2>Mode penggunaan aplikasi</h2><p class="sub">Standalone untuk satu komputer, Host untuk komputer utama, atau Client untuk komputer lain pada LAN sekolah.</p>
+<div class="checkrow"><input type="radio" name="network-mode" value="standalone" checked><div><b>Standalone</b><small>Aplikasi dan database berada pada komputer ini.</small></div></div>
+<div class="checkrow"><input type="radio" name="network-mode" value="host"><div><b>Host Sekolah</b><small>Komputer ini menjadi pusat data pada jaringan lokal.</small></div></div>
+<div id="network-host-fields" class="grid2 hidden"><div class="field"><label>Port Host</label><input id="host-port" type="number" min="1024" max="65535" value="47831"></div><div class="notice">Simpan token pairing setelah Host diaktifkan.</div></div>
+<div class="checkrow"><input type="radio" name="network-mode" value="client"><div><b>Client Sekolah</b><small>Komputer ini terhubung ke database Host.</small></div></div>
+<div id="network-client-fields" class="grid2 hidden"><div class="field"><label>Alamat IP / Host</label><input id="client-host" placeholder="192.168.1.10"></div><div class="field"><label>Port Host</label><input id="client-port" type="number" value="47831"></div><div class="field"><label>Token pairing</label><input id="client-token" type="password" placeholder="Token dari Host"></div></div>
+<div class="actions"><button class="primary" onclick="applyNetworkMode()">Terapkan mode penggunaan</button></div><div id="network-status" class="notice">Memuat konfigurasi jaringan...</div><div id="network-result"></div>
+</div>
+<div class="panel">
+<h2>Backup dan pemulihan</h2><p class="sub">Buat cadangan sebelum impor besar, penghapusan, atau pembaruan aplikasi.</p>
+<div class="grid2"><div class="field"><label>Backup otomatis</label><select id="backup-enabled"><option value="false">Nonaktif</option><option value="true">Aktif</option></select></div><div class="field"><label>Interval backup (jam)</label><input id="backup-interval" type="number" min="1" max="168" value="24"></div></div>
+<div class="actions"><button class="primary" onclick="saveAutoBackupSettings()">Simpan jadwal backup</button><button class="btn secondary" onclick="runManualBackup()">Backup sekarang</button><button class="btn secondary" onclick="runRestore()">Pulihkan backup</button></div><div id="backup-result" class="notice">Simpan salinan tambahan di media eksternal.</div>
+</div>
+<div class="panel"><h2>Informasi instalasi</h2><div id="app-install-info" class="notice">Memuat informasi aplikasi...</div></div>
+</section>
+<section id="users" class="tab hidden">
+<div class="panel" id="user-admin-panel">
+<h2>Manajemen Akun Sekolah</h2>
+<p class="sub">Khusus Administrator. Buat akun terpisah untuk Kepala Sekolah dan Tim PBD. Password disimpan sebagai hash; aplikasi tidak menampilkan kembali password setelah akun dibuat.</p>
+<div class="notice"><b>Hak akses:</b> Akun Kepala Sekolah memiliki hak Administrator penuh, termasuk pengaturan dan pengelolaan akun. Akun Tim PBD dapat mengelola analisis, rekomendasi Benahi, RKT, KSP, dan monitoring, tetapi tidak dapat mengelola akun atau menghapus data Rapor.</div>
+<div class="grid2" style="margin-top:12px">
+ <div class="field"><label>Nama lengkap</label><input id="new-user-name" placeholder="Nama Kepala Sekolah atau anggota Tim PBD" maxlength="100"></div>
+ <div class="field"><label>Username</label><input id="new-user-username" placeholder="Contoh: tim.pbd01" autocomplete="off" maxlength="32"></div>
+</div>
+<div class="grid2" style="margin-top:10px">
+ <div class="field"><label>Peran akun</label><select id="new-user-role"><option value="teacher">Tim PBD</option><option value="admin">Kepala Sekolah (Administrator)</option></select></div>
+ <div class="field"><label>Password awal (minimal 10 karakter)</label><input id="new-user-password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Buat password sementara yang kuat"></div>
+</div>
+<div class="actions">
+ <button class="primary" onclick="createSchoolUser()">Buat akun pengguna</button>
+ <button class="btn secondary" onclick="loadSchoolUsers()">Perbarui daftar akun</button>
+</div>
+<div class="notice">Bagikan username dan password awal secara aman kepada pemilik akun. Minta pengguna mengganti password setelah masuk jika fitur ganti password sudah tersedia. Jangan menggunakan satu akun bersama untuk beberapa orang.</div>
+</div>
+<div class="panel">
+<h2>Daftar akun sekolah</h2>
+<div id="user-list" class="empty">Memuat daftar akun...</div>
+</div>
+<div class="panel">
+<h2>Riwayat aktivitas akun</h2>
+<p class="sub">Menampilkan aktivitas terbaru yang tercatat pada audit log.</p>
+<div id="audit-list" class="empty">Memuat riwayat aktivitas...</div>
+</div>
 </section>
 <section id="hapus-rapor" class="tab hidden">
 <div class="panel"><h2>Hapus Data Rapor Pendidikan</h2>
@@ -196,7 +258,7 @@ async function load(){
 }
 function fillProfile(){Object.keys(S.profile).forEach(k=>{if($(k))$(k).value=S.profile[k]||''})}
 function saveProfile(){Object.keys(S.profile).forEach(k=>S.profile[k]=$(k).value.trim());save();alert('Profil disimpan.')}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='validasi')runValidation();if(b.dataset.tab==='perbandingan')renderSnapshots();if(b.dataset.tab==='hapus-rapor')renderRaporDeleteSummary()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='validasi')runValidation();if(b.dataset.tab==='perbandingan')renderSnapshots();if(b.dataset.tab==='hapus-rapor')renderRaporDeleteSummary();if(b.dataset.tab==='users'){loadSchoolUsers();loadAuditLog();}if(b.dataset.tab==='network'){loadInitialSettings();loadNetworkSettings();loadAppInstallInfo();}});
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
 function pick(o,keys){let ks=Object.keys(o);for(let k of keys){let f=ks.find(x=>norm(x)===norm(k));if(f)return o[f]}return ''}
 function classify(label){let l=String(label||'').toLowerCase();if(/perlu.*(intervensi|perbaikan)|rendah|kurang|merah|prioritas tinggi/.test(l))return'high';if(/sedang|cukup|perlu peningkatan|kuning/.test(l))return'medium';if(/baik|tinggi|hijau|sudah baik/.test(l))return'low';return'review'}
@@ -699,15 +761,45 @@ async function doLogout(){
  await window.pbdDesktop.logout();PBD_USER=null;location.reload();
 }
 async function createSchoolUser(){
+ if(PBD_USER?.role!=='admin'){alert('Hanya Administrator yang dapat membuat akun.');return;}
+ const displayName=$('new-user-name').value.trim();
+ const username=$('new-user-username').value.trim().toLowerCase();
+ const role=$('new-user-role').value;
+ const password=$('new-user-password').value;
+ if(displayName.length<2){alert('Nama lengkap minimal 2 karakter.');return;}
+ if(!/^[a-z0-9._-]{3,32}$/.test(username)){alert('Username harus 3–32 karakter: huruf kecil, angka, titik, garis bawah, atau minus.');return;}
+ if(!['admin','teacher'].includes(role)){alert('Peran akun tidak valid.');return;}
+ if(password.length<10||password.length>128){alert('Password harus 10–128 karakter.');return;}
  try{
-  const r=await window.pbdDesktop.createUser({displayName:$('new-user-name').value,username:$('new-user-username').value,role:$('new-user-role').value,password:$('new-user-password').value});
-  alert('Akun '+r.user.username+' berhasil dibuat.');$('new-user-password').value='';await loadSchoolUsers();
+  const r=await window.pbdDesktop.createUser({displayName,username,role,password});
+  alert('Akun '+r.user.username+' ('+r.user.roleLabel+') berhasil dibuat. Simpan username dan password awal secara aman.');
+  $('new-user-name').value='';$('new-user-username').value='';$('new-user-password').value='';
+  await loadSchoolUsers();await loadAuditLog();
  }catch(e){alert('Gagal membuat akun: '+e.message)}
 }
 async function loadSchoolUsers(){
  if(PBD_USER?.role!=='admin')return;
- try{const users=await window.pbdDesktop.usersList();$('user-list').innerHTML=table(['Nama','Username','Peran','Status'],users.map(u=>[esc(u.display_name),esc(u.username),esc(u.role),u.active?'Aktif':'Nonaktif']));}
- catch(e){$('user-list').innerHTML='<div class="notice">'+esc(e.message)+'</div>'}
+ try{
+  const users=await window.pbdDesktop.usersList();
+  $('user-list').innerHTML=table(['Nama','Username','Peran','Status','Tindakan'],users.map(u=>{
+   const name=u.displayName||u.display_name||'';
+   const role=u.roleLabel||u.role||'';
+   const actions='<button class="btn secondary small" onclick="adminResetPassword('+Number(u.id)+')">Reset password</button> <button class="btn '+(u.active?'danger':'green')+' small" onclick="adminToggleUser('+Number(u.id)+','+(!u.active)+')">'+(u.active?'Nonaktifkan':'Aktifkan')+'</button>';
+   return [esc(name),esc(u.username),esc(role),u.active?'Aktif':'Nonaktif',actions];
+  }));
+ }catch(e){$('user-list').innerHTML='<div class="notice">'+esc(e.message)+'</div>'}
+}
+async function adminResetPassword(id){
+ const password=prompt('Password baru untuk akun ini (10–128 karakter):');if(password===null)return;
+ if(password.length<10||password.length>128){alert('Password harus 10–128 karakter.');return;}
+ if(!confirm('Reset password akun ini? Berikan password baru secara pribadi.'))return;
+ try{await window.pbdDesktop.resetUserPassword({id,password});alert('Password berhasil direset.');await loadAuditLog();}
+ catch(e){alert('Reset password gagal: '+e.message);}
+}
+async function adminToggleUser(id,active){
+ if(!confirm('Yakin '+(active?'mengaktifkan':'menonaktifkan')+' akun ini?'))return;
+ try{await window.pbdDesktop.setUserActive({id,active});await loadSchoolUsers();await loadAuditLog();}
+ catch(e){alert('Perubahan status gagal: '+e.message);}
 }
 async function loadAuditLog(){
  if(PBD_USER?.role!=="admin")return;
@@ -719,6 +811,30 @@ async function saveAutoBackupSettings(){
  catch(e){alert(e.message)}
 }
 
+function loadInitialSettings(){
+ const p=S.profile||{};
+ const map={school:'setup-school',npsn:'setup-npsn',level:'setup-level',year:'setup-year',region:'setup-region',principal:'setup-principal',teamlead:'setup-teamlead'};
+ Object.entries(map).forEach(([k,id])=>{if($(id))$(id).value=p[k]||(k==='year'?'2027':'')});
+}
+function saveInitialSettings(){
+ const map={school:'setup-school',npsn:'setup-npsn',level:'setup-level',year:'setup-year',region:'setup-region',principal:'setup-principal',teamlead:'setup-teamlead'};
+ Object.entries(map).forEach(([k,id])=>S.profile[k]=$(id).value.trim());
+ if(S.profile.npsn&&!/^\\d{8}$/.test(S.profile.npsn)){alert('NPSN harus terdiri dari 8 angka.');return;}
+ save();fillProfile();render();$('setup-profile-result').classList.remove('hidden');$('setup-profile-result').textContent='Pengaturan sekolah berhasil disimpan.';
+}
+async function loadAppInstallInfo(){
+ try{const x=await window.pbdDesktop.getAppInfo();$('app-install-info').innerHTML='<b>Versi:</b> '+esc(x.version)+'<br><b>Mode:</b> '+esc(x.mode)+'<br><b>Lokasi data:</b> <code>'+esc(x.dataPath)+'</code>';}
+ catch(e){$('app-install-info').textContent='Informasi aplikasi tidak tersedia: '+e.message;}
+}
+async function runManualBackup(){
+ try{const r=await window.pbdDesktop.backup();$('backup-result').textContent=r.canceled?'Backup dibatalkan.':'Backup berhasil: '+r.filePath;}
+ catch(e){$('backup-result').textContent='Backup gagal: '+e.message;}
+}
+async function runRestore(){
+ if(!confirm('Pulihkan data dari file backup? Data aktif akan digantikan isi backup.'))return;
+ try{const r=await window.pbdDesktop.restore();$('backup-result').textContent=r.canceled?'Pemulihan dibatalkan.':'Pemulihan berhasil. Muat ulang aplikasi untuk verifikasi.';if(!r.canceled){const loaded=await window.pbdDesktop.loadState();PBD_VERSION=loaded?.version||0;Object.assign(S,loaded?.state||loaded);render();fillProfile();fillKsp();}}
+ catch(e){$('backup-result').textContent='Pemulihan gagal: '+e.message;}
+}
 function selectedNetworkMode(){return document.querySelector('input[name="network-mode"]:checked')?.value||'standalone'}
 function updateNetworkFields(){let m=selectedNetworkMode();$('network-host-fields').classList.toggle('hidden',m!=='host');$('network-client-fields').classList.toggle('hidden',m!=='client')}
 document.querySelectorAll('input[name="network-mode"]').forEach(el=>el.addEventListener('change',updateNetworkFields));

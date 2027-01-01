@@ -139,3 +139,11 @@ Lihat `BUILD_EXE_WITH_GITHUB_ACTIONS.md` untuk membangun installer Windows x64 m
 
 ## V0.6.2 — Hapus Data Rapor Pendidikan
 Menu ini tersedia untuk Administrator. Sistem membuat backup SQLite otomatis, lalu membersihkan data impor dan refleksi terkait. RKT, RKAS, KSP, profil sekolah, pengguna, dan pengesahan tetap dipertahankan. Snapshot historis memiliki pilihan terpisah. Tinjau kembali keterhubungan dokumen setelah penghapusan.
+
+
+## V0.6.3 — Manajemen Akun
+Administrator dapat membuka menu Manajemen Akun untuk membuat akun Kepala Sekolah dan Tim PBD, melihat daftar akun, serta melihat audit log. Pembuatan akun hanya dapat dilakukan oleh Administrator yang sudah login.
+
+
+## V0.6.4 — School Administration
+Pengaturan Awal berisi profil sekolah, tahun perencanaan, mode Standalone/Host/Client, backup/restore, dan informasi instalasi. Manajemen Akun mendukung pembuatan akun, daftar, reset password, aktif/nonaktif, dan audit log. Lihat PANDUAN_V0.6.4.md.

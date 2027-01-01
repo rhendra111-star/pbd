@@ -9,7 +9,7 @@ let db, lanServer, lanToken, networkConfig={mode:"standalone"};
 let localSession=null, remoteSessionToken=null, remoteSessionUser=null;
 const sessions=new Map();
 const SESSION_TTL_MS=8*60*60*1000;
-const ROLE_LABELS={admin:"Kepala Sekolah",operator:"Operator",treasurer:"Bendahara",teacher:"Guru/Tim PBD"};
+const ROLE_LABELS={admin:"Kepala Sekolah",operator:"Operator",treasurer:"Bendahara",teacher:"Tim PBD"};
 const ROLE_PERMISSIONS={
  admin:["*"],
  operator:["dashboard","profil","input","analisis","benahi","rkt","ksp","monitor","validasi","perbandingan","network","backup","users"],
@@ -162,6 +162,28 @@ function startLanServer(){
   try{const u=addUser(req.body);audit("create_user",u.username,req.pbdSession.user);res.json({ok:true,user:u});}
   catch(e){res.status(400).json({error:e.message});}
  });
+ api.patch("/api/users/:id/status",(req,res)=>{
+  if(req.pbdSession.user.role!=="admin")return res.status(403).json({error:"Hanya Administrator yang dapat mengubah status akun."});
+  try{
+   const target=db.prepare("SELECT id,username,role FROM users WHERE id=?").get(Number(req.params.id));
+   if(!target)return res.status(404).json({error:"Akun tidak ditemukan."});
+   if(target.id===req.pbdSession.user.id)throw new Error("Anda tidak dapat menonaktifkan akun sendiri.");
+   if(target.role==="admin"&&req.body?.active===false&&db.prepare("SELECT COUNT(*) n FROM users WHERE role='admin' AND active=1").get().n<=1)throw new Error("Tidak dapat menonaktifkan Administrator aktif terakhir.");
+   db.prepare("UPDATE users SET active=? WHERE id=?").run(req.body?.active?1:0,target.id);
+   audit(req.body?.active?"activate_user":"deactivate_user",target.username,req.pbdSession.user);res.json({ok:true});
+  }catch(e){res.status(400).json({error:e.message});}
+ });
+ api.post("/api/users/:id/reset-password",(req,res)=>{
+  if(req.pbdSession.user.role!=="admin")return res.status(403).json({error:"Hanya Administrator yang dapat reset password."});
+  try{
+   const target=db.prepare("SELECT id,username FROM users WHERE id=?").get(Number(req.params.id));
+   if(!target)return res.status(404).json({error:"Akun tidak ditemukan."});
+   if(!validPassword(req.body?.password))throw new Error("Password harus 10–128 karakter.");
+   const salt=crypto.randomBytes(16).toString("hex");
+   db.prepare("UPDATE users SET salt=?,password_hash=? WHERE id=?").run(salt,hashPassword(req.body.password,salt),target.id);
+   audit("reset_user_password",target.username,req.pbdSession.user);res.json({ok:true});
+  }catch(e){res.status(400).json({error:e.message});}
+ });
  api.post("/api/logout",(req,res)=>{const token=(req.headers.authorization||"").replace(/^Bearer\s+/i,"");sessions.delete(token);res.json({ok:true});});
  const port=Number(networkConfig.port||47831);
  lanServer=api.listen(port,"0.0.0.0",()=>console.log(`PBD Host listening on ${port}`));
@@ -265,6 +287,22 @@ ipcMain.handle("pbd:user-create",async(_e,u)=>{
  if(networkConfig.mode==="client")return remoteRequest("POST","/api/users",u,true);
  const s=getSession(localSession?.token);if(s?.user.role!=="admin")throw new Error("Tidak berwenang.");
  const user=addUser(u);audit("create_user",user.username,s.user);return {ok:true,user};
+});
+ipcMain.handle("pbd:user-set-active",async(_e,{id,active})=>{
+ if(networkConfig.mode==="client")return remoteRequest("PATCH",`/api/users/${Number(id)}/status`,{active:!!active},true);
+ const s=getSession(localSession?.token);if(s?.user.role!=="admin")throw new Error("Hanya Administrator yang dapat mengubah status akun.");
+ const target=db.prepare("SELECT id,username,role FROM users WHERE id=?").get(Number(id));if(!target)throw new Error("Akun tidak ditemukan.");
+ if(target.id===s.user.id)throw new Error("Anda tidak dapat menonaktifkan akun sendiri.");
+ if(target.role==="admin"&&!active&&db.prepare("SELECT COUNT(*) n FROM users WHERE role='admin' AND active=1").get().n<=1)throw new Error("Tidak dapat menonaktifkan Administrator aktif terakhir.");
+ db.prepare("UPDATE users SET active=? WHERE id=?").run(active?1:0,target.id);audit(active?"activate_user":"deactivate_user",target.username,s.user);return {ok:true};
+});
+ipcMain.handle("pbd:user-reset-password",async(_e,{id,password})=>{
+ if(networkConfig.mode==="client")return remoteRequest("POST",`/api/users/${Number(id)}/reset-password`,{password},true);
+ const s=getSession(localSession?.token);if(s?.user.role!=="admin")throw new Error("Hanya Administrator yang dapat reset password.");
+ if(!validPassword(password))throw new Error("Password harus 10–128 karakter.");
+ const target=db.prepare("SELECT id,username FROM users WHERE id=?").get(Number(id));if(!target)throw new Error("Akun tidak ditemukan.");
+ const salt=crypto.randomBytes(16).toString("hex");db.prepare("UPDATE users SET salt=?,password_hash=? WHERE id=?").run(salt,hashPassword(password,salt),target.id);
+ audit("reset_user_password",target.username,s.user);return {ok:true};
 });
 ipcMain.handle("pbd:delete-rapor-data",async(_e,options={})=>{
  if(networkConfig.mode==="client")return remoteRequest("POST","/api/delete-rapor-data",{clearSnapshots:!!options.clearSnapshots},true);

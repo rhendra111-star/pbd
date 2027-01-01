@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld("pbdDesktop", {
   usersList: () => ipcRenderer.invoke("pbd:users-list"),
   auditList: () => ipcRenderer.invoke("pbd:audit-list"),
   createUser: (user) => ipcRenderer.invoke("pbd:user-create", user),
+  setUserActive: (args) => ipcRenderer.invoke("pbd:user-set-active", args),
+  resetUserPassword: (args) => ipcRenderer.invoke("pbd:user-reset-password", args),
   deleteRaporData: (options) => ipcRenderer.invoke("pbd:delete-rapor-data", options),
   backup: () => ipcRenderer.invoke("pbd:backup"),
   restore: () => ipcRenderer.invoke("pbd:restore"),
