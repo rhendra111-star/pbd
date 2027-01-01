@@ -177,9 +177,17 @@ async function remoteRequest(method,route,body,auth=true){
  if(!response.ok)throw new Error(data.error||`Host merespons ${response.status}.`);
  return data;
 }
-async function deleteRaporData(clearSnapshots,user){
+async function deleteRaporData(clearSnapshots,user,fallbackState=null){
  const current=getLocalState();
- if(!current.state)throw new Error("Tidak ada data aplikasi yang dapat diperiksa.");
+ // The renderer may have loaded the last valid state from localStorage when
+ // this installation has no app_state row in SQLite yet. Use it only as a
+ // fallback; an existing SQLite state always takes precedence.
+ const sourceState=current.state || (fallbackState && typeof fallbackState === "object" ? fallbackState : null);
+ if(!sourceState)throw new Error("Data aplikasi tidak ditemukan di SQLite maupun penyimpanan lokal. Muat ulang data aplikasi sebelum mencoba lagi.");
+ const raporCount=(Array.isArray(sourceState.indicators)?sourceState.indicators.length:0)
+  +(Array.isArray(sourceState.officialRecommendations)?sourceState.officialRecommendations.length:0)
+  +(Array.isArray(sourceState.officialPriorityRecommendations)?sourceState.officialPriorityRecommendations.length:0);
+ if(raporCount===0)throw new Error("Tidak ada data Rapor Pendidikan yang dapat dihapus. Impor data terlebih dahulu atau periksa sumber penyimpanan.");
  const backupDir=path.join(dataDir(),"backups");fs.mkdirSync(backupDir,{recursive:true});
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
  const backupPath=path.join(backupDir,`school-before-rapor-delete-${stamp}.sqlite`);

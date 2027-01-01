@@ -32,3 +32,10 @@
 - Renderer mengirim snapshot state aktif ke proses utama saat meminta penghapusan.
 - Sistem hanya memakai snapshot fallback bila SQLite belum memiliki state; state SQLite yang sudah ada tetap menjadi sumber utama.
 - Membuat backup SQLite dan backup JSON state sebelum penghapusan.
+
+
+## V0.6.2.1 – Perbaikan Hapus Data Rapor
+- Fungsi deleteRaporData menerima snapshot state renderer sebagai fallback bila app_state SQLite belum ada.
+- SQLite tetap diprioritaskan jika app_state tersedia.
+- Membuat backup SQLite dan JSON state sebelum penghapusan.
+- Menolak penghapusan bila tidak ada data Rapor agar state kosong tidak tersimpan sebagai data sekolah.
